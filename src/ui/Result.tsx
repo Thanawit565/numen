@@ -1,5 +1,6 @@
 import { AXES, content, type Analysis, type CharacterPick, type Topic } from '../engine';
 import { formatPhoneInput, levelColor, pairColor, rankColor } from './format';
+import { Backdrop } from './Backdrop';
 import { useMediaQuery, WIDE_QUERY } from './useMediaQuery';
 
 const { labels } = content.tiers;
@@ -24,19 +25,6 @@ function Portrait({ pick, className, eager }: { pick: CharacterPick; className?:
       loading={eager ? 'eager' : 'lazy'}
       className={`aspect-[3/4] rounded-2xl object-cover object-top ${className ?? ''}`}
     />
-  );
-}
-
-/** ฉากเต็มหน้าจอของตัวละครหน้า (ติดจอขณะเลื่อน) — ครอบด้วยม่านทองบางๆ ให้เข้ากับธีมสว่าง ข้อความทั้งหมดต้องอยู่บนการ์ด .frost เสมอ ห้ามวางบนฉากตรงๆ */
-function PageScene({ pick }: { pick: CharacterPick }) {
-  return (
-    <div aria-hidden className="fixed inset-0 -z-10">
-      <img src={assetUrl(pick.background)} alt="" width={960} height={717} decoding="async" className="h-full w-full object-cover" />
-      <div
-        className="absolute inset-0"
-        style={{ background: 'linear-gradient(180deg, rgba(255,240,191,0.30) 0%, rgba(255,250,240,0.12) 55%, rgba(255,240,191,0.22) 100%)' }}
-      />
-    </div>
   );
 }
 
@@ -256,7 +244,7 @@ export function Result({ analysis: a, onBack }: Props) {
   const wide = useMediaQuery(WIDE_QUERY);
   return (
     <div className="isolate min-h-dvh">
-    <PageScene pick={a.character.front} />
+    <Backdrop src={assetUrl(a.character.front.background)} />
     <main className="mx-auto w-full max-w-md px-4 pb-12 pt-4 lg:max-w-6xl lg:px-8 lg:pt-6">
       <header className="frost mb-3 flex items-center justify-between rounded-2xl border border-line py-1.5 pl-4 pr-1.5">
         <span className="bg-gradient-to-b from-[#e8b83a] to-[#8a6212] bg-clip-text text-xl font-bold tracking-[0.3em] text-transparent">

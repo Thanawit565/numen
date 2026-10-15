@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { content, normalizePhone, type Status } from '../engine';
+import { Backdrop } from './Backdrop';
 import { formatPhoneInput } from './format';
 
 const { ui, errors, status_names, disclaimer_general } = content.tiers.labels;
@@ -9,7 +10,7 @@ const assetUrl = (name: string) => `${import.meta.env.BASE_URL}${name}`;
 /** แผงตัวละครทั้ง 10 — แสดงเฉพาะจอใหญ่ (lg+) เพื่อใช้พื้นที่ข้างฟอร์ม; ใช้ภาพย่อเบาๆ */
 function Cast() {
   return (
-    <aside aria-label={ui.cast_title} className="hidden rounded-3xl border border-line bg-card/70 p-6 lg:block">
+    <aside aria-label={ui.cast_title} className="frost hidden rounded-3xl border border-line p-6 lg:block">
       <h2 className="text-lg font-bold text-ink">{ui.cast_title}</h2>
       <p className="mt-1 text-sm text-ink-soft">{ui.cast_note}</p>
       <ul className="mt-5 grid grid-cols-5 gap-3">
@@ -57,9 +58,11 @@ export function Home({ onSubmit }: Props) {
   }
 
   return (
+    <div className="isolate min-h-dvh">
+    <Backdrop src={assetUrl('bg/home.jpg')} width={1600} height={1195} />
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center px-5 py-10 lg:grid lg:max-w-6xl lg:grid-cols-[minmax(0,460px)_minmax(0,1fr)] lg:items-center lg:gap-14 lg:px-8">
       <div>
-      <header className="mb-8 text-center">
+      <header className="frost mb-6 rounded-3xl border border-line px-5 py-6 text-center">
         <div aria-hidden className="mx-auto mb-2 text-5xl text-gold drop-shadow-[0_2px_8px_rgba(226,174,47,0.55)]">
           ✦
         </div>
@@ -72,7 +75,7 @@ export function Home({ onSubmit }: Props) {
       <form
         onSubmit={submit}
         noValidate
-        className="rounded-3xl border border-line bg-card/85 p-5 shadow-[0_10px_40px_-12px_rgba(201,150,43,0.45)]"
+        className="frost rounded-3xl border border-line p-5 shadow-[0_10px_40px_-12px_rgba(58,46,20,0.55)]"
       >
         <label htmlFor="phone" className="mb-2 block text-sm font-medium text-ink-soft">
           {ui.input_label}
@@ -139,9 +142,10 @@ export function Home({ onSubmit }: Props) {
         </p>
       </form>
 
-      <p className="mt-6 text-center text-xs leading-relaxed text-ink-soft/80">{disclaimer_general}</p>
+      <p className="frost mt-4 rounded-2xl border border-line px-4 py-2.5 text-center text-xs leading-relaxed text-ink-soft">{disclaimer_general}</p>
       </div>
       <Cast />
     </main>
+    </div>
   );
 }

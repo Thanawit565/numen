@@ -59,6 +59,8 @@ try {
   await page.screenshot({ path: `${OUT}/01-home.png`, fullPage: true });
   check('หน้าแรกแสดงชื่อ NUMEN และข้อความความเป็นส่วนตัว',
     (await page.textContent('h1')) === 'NUMEN' && (await page.textContent('body')).includes('เบอร์ของคุณคำนวณในเครื่อง ไม่ถูกส่งไปที่ไหน'));
+  const homeBg = await page.$eval('img[src$="bg/home.jpg"]', (e) => e.complete && e.naturalWidth > 0).catch(() => false);
+  check('พื้นหลังหน้าแรก (ต้นไม้โลก) โหลดแล้ว', homeBg);
   check('lang=th', (await page.getAttribute('html', 'lang')) === 'th');
 
   // CSP: JavaScript ต้องส่งคำขอเครือข่ายไม่ได้เลย — ดักที่ชั้นเครือข่าย ถ้าคำขอไปถึงตรงนี้แปลว่า CSP ไม่ได้บล็อก
