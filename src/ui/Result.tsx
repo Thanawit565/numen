@@ -247,7 +247,7 @@ export function Result({ analysis: a, onBack }: Props) {
     <Backdrop src={assetUrl(a.character.front.background)} />
     <main className="mx-auto w-full max-w-md px-4 pb-12 pt-4 lg:max-w-6xl lg:px-8 lg:pt-6">
       <header className="frost mb-3 flex items-center justify-between rounded-2xl border border-line py-1.5 pl-4 pr-1.5">
-        <span className="bg-gradient-to-b from-[#e8b83a] to-[#8a6212] bg-clip-text text-xl font-bold tracking-[0.3em] text-transparent">
+        <span className="brand-text text-xl font-bold tracking-[0.3em]">
           {ui.app_name}
         </span>
         <button

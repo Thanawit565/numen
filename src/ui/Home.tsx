@@ -66,7 +66,7 @@ export function Home({ onSubmit }: Props) {
         <div aria-hidden className="mx-auto mb-2 text-5xl text-gold drop-shadow-[0_2px_8px_rgba(226,174,47,0.55)]">
           ✦
         </div>
-        <h1 className="bg-gradient-to-b from-[#e8b83a] to-[#8a6212] bg-clip-text text-5xl font-bold tracking-[0.3em] text-transparent">
+        <h1 className="brand-text text-5xl font-bold tracking-[0.3em]">
           {ui.app_name}
         </h1>
         <p className="mt-3 text-lg text-ink-soft">{ui.tagline}</p>
@@ -130,8 +130,7 @@ export function Home({ onSubmit }: Props) {
 
         <button
           type="submit"
-          className="mt-6 min-h-14 w-full rounded-2xl px-4 py-4 text-lg font-bold text-[#3a2a05] shadow-[0_6px_18px_-6px_rgba(201,150,43,0.8)] transition-transform active:scale-[0.98]"
-          style={{ background: 'linear-gradient(135deg, #f8e19a 0%, #e2ae2f 100%)' }}
+          className="cta mt-6 min-h-14 w-full rounded-2xl px-4 py-4 text-lg font-bold shadow-[0_6px_18px_-6px_rgba(201,150,43,0.8)] transition-transform active:scale-[0.98]"
         >
           {ui.submit}
         </button>
