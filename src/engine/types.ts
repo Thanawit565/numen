@@ -5,6 +5,11 @@ export type Status = 'single' | 'couple';
 export type SumLevel = 'excellent' | 'good' | 'neutral' | 'caution';
 export type Rank = 'S' | 'A' | 'B' | 'C' | 'D' | 'E';
 export type PhoneErrorCode = 'empty' | 'not_digits' | 'length' | 'prefix';
+export type UiKey =
+  | 'app_name' | 'tagline' | 'input_label' | 'input_placeholder' | 'status_label' | 'submit'
+  | 'privacy_line' | 'back_button' | 'front_label' | 'back_label' | 'badge_label' | 'rank_label'
+  | 'score_label' | 'axes_title' | 'summary_title' | 'summary_pairs' | 'summary_sum'
+  | 'predictions_title' | 'footer_note';
 
 // ---------- คลังเนื้อหา (src/content/*.json) ----------
 
@@ -67,6 +72,8 @@ export interface Tiers {
     disclaimer_general: string;
     closing_no_change: string;
     closing_seek_prefix: string;
+    rank_meanings: Record<Rank, string>;
+    ui: Record<UiKey, string>;
     errors: Record<PhoneErrorCode, string>;
   };
   levels: Record<'finance' | 'health' | 'work', string[]>;

@@ -6,11 +6,12 @@
     "lib": ["ES2022", "DOM"],
     "strict": true,
     "noUncheckedIndexedAccess": true,
+    "jsx": "react-jsx",
     "resolveJsonModule": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
     "noEmit": true,
     "types": ["node"]
   },
-  "include": ["src", "scripts/*.ts", "vitest.config.ts"]
+  "include": ["src", "scripts/*.ts", "vitest.config.ts", "vite.config.ts"]
 }

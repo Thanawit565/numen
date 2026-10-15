@@ -213,6 +213,15 @@ def check_tiers(t):
     for k in ("disclaimer_health", "disclaimer_general", "closing_no_change", "closing_seek_prefix", "same_character"):
         if not str(lab.get(k, "")).strip():
             err(f"tiers.labels.{k} ว่าง")
+    for r in "SABCDE":
+        if not str(lab.get("rank_meanings", {}).get(r, "")).strip():
+            err(f"tiers.labels.rank_meanings.{r} ว่าง")
+    ui_keys = ("app_name tagline input_label input_placeholder status_label submit privacy_line back_button "
+               "front_label back_label badge_label rank_label score_label axes_title summary_title summary_pairs "
+               "summary_sum predictions_title footer_note").split()
+    for k in ui_keys:
+        if not str(lab.get("ui", {}).get(k, "")).strip():
+            err(f"tiers.labels.ui.{k} ว่าง")
     if lab.get("disclaimer_health") != "ไม่ใช่คำแนะนำทางการแพทย์":
         err("tiers.labels.disclaimer_health ต้องเป็น 'ไม่ใช่คำแนะนำทางการแพทย์' (PRD ส่วน 7)")
     for code in ("empty", "not_digits", "length", "prefix"):

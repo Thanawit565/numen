@@ -20,7 +20,8 @@
 prd.md                     แหล่งความจริง
 src/engine/                engine.ts + test — ฟังก์ชันล้วน แยกจาก UI
 src/content/*.json         คลังเนื้อหา (ไฟล์ใน content/ ถูก hook ตรวจคำต้องห้ามอัตโนมัติ)
-src/ui/                    React + Tailwind (M2+)
+src/ui/                    React + Tailwind v4 (Home, Result, App) · ข้อความทุกอย่างที่ผู้ใช้เห็นมาจาก tiers.json > labels.ui
+vite.config.ts             มี CSP (connect-src 'none') ฉีดเฉพาะตอน build — ถ้าจะเพิ่ม analytics ต้องแก้ที่นี่โดยตั้งใจ
 public/char-0..9.jpg       ภาพตัวละคร (งานภาพแยก — ดู prompts/character-images.md)
 scripts/                   forbidden-words.json, check_content.py (ตรวจคลังก่อน deploy), calibrate_rank.py
 prompts/                   prompt ที่ใช้ซ้ำ (เขียนเนื้อหา, ภาพตัวละคร)
@@ -28,13 +29,16 @@ prompts/                   prompt ที่ใช้ซ้ำ (เขียน�
 ```
 
 Stack: Vite + React + Tailwind · TypeScript · Cloudflare (Pages/Workers) · Python (ตรวจคลัง + calibrate) — ไม่มี html-to-image เพราะไม่มีฟังก์ชันแชร์
-(M1 ติดตั้งแค่ vite 6 + vitest 4 + typescript — ปักเวอร์ชันเพราะเครื่องผู้ใช้เป็น Node 20.16 ซึ่ง Vite 7 ไม่รองรับ; React/Tailwind เพิ่มตอน M2)
+(ปักเวอร์ชันเพราะเครื่องผู้ใช้เป็น Node 20.16: Vite 6 + Vitest 4 + `@vitejs/plugin-react@4` — **ห้ามอัปเกรดเป็น Vite 7/8 หรือ plugin-react 6** ซึ่งต้อง Node ≥20.19 · Tailwind v4 · ฟอนต์ Noto Sans Thai ฝังในแพ็กเกจ ไม่โหลดจากเว็บนอก)
 
 ## คำสั่ง (รันที่ PowerShell/Git Bash ในโฟลเดอร์โปรเจกต์)
 
 | คำสั่ง | ทำอะไร |
 |---|---|
-| `npm test` | เทสต์ engine + คลัง + เวกเตอร์ข้ามภาษา (29 ข้อ) |
+| `npm run dev` | เปิดเว็บแบบพัฒนา (http://localhost:5173) |
+| `npm run build` | typecheck + build production ลง `dist/` (มี CSP บล็อกเครือข่ายทั้งหมดของ JS) |
+| `npm run e2e` | **ต้อง `npm run build` ก่อน** · เปิด Microsoft Edge ขนาดมือถือ กรอกเบอร์จริง ตรวจผลลัพธ์ + ความเป็นส่วนตัว (31 ข้อ) · ภาพหน้าจอที่ `e2e-output/` (ตั้ง `E2E_OUT` เปลี่ยนที่เก็บได้) |
+| `npm test` | เทสต์ engine + คลัง + เวกเตอร์ข้ามภาษา + ตัวจัดรูปแบบเบอร์ (34 ข้อ) |
 | `npm run typecheck` | tsc --noEmit |
 | `npm run peek -- 0805654594 [single\|couple]` | พิมพ์ผลที่ผู้ใช้จะอ่าน — ใช้ตรวจโทน/ตรวจบั๊กข้อความ |
 | `python scripts/check_content.py` | ตรวจคลังก่อน deploy (exit 1 ถ้าผิด) · `--sample` = 15 คู่ให้ผู้ใช้ตรวจโทน |

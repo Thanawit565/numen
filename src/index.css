@@ -1,0 +1,62 @@
+@import 'tailwindcss';
+
+/* static = ปล่อยตัวแปรสีทั้งหมดลง CSS เสมอ (ใช้ผ่าน var(--color-rank-s) ในโค้ด ไม่ใช่เฉพาะผ่านคลาส) */
+@theme static {
+  --font-sans: 'Noto Sans Thai Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --color-night: #0d0b1a;
+  --color-panel: #17142b;
+  --color-panel-2: #1f1b38;
+  --color-line: #2c2750;
+  --color-mist: #a9a6c4;
+
+  /* สีกรอบแรงค์ตาม PRD: ทอง / ม่วง / ฟ้า / เขียว / เทา / สนิม */
+  --color-rank-s: #e7b94a;
+  --color-rank-a: #a56cf0;
+  --color-rank-b: #4aa3f0;
+  --color-rank-c: #4cc38a;
+  --color-rank-d: #9aa3ad;
+  --color-rank-e: #b4532a;
+
+  --color-pair-good: #4cc38a;
+  --color-pair-mid: #8d93a0;
+  --color-pair-bad: #e0604f;
+}
+
+html {
+  background: var(--color-night);
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  color: #ecebf7;
+  background:
+    radial-gradient(120% 60% at 50% -10%, #2a2060 0%, transparent 60%),
+    var(--color-night);
+  -webkit-text-size-adjust: 100%;
+}
+
+/* ซ่อนลูกศรเริ่มต้นของ <summary> แล้วใช้ลูกศรของเราเอง */
+summary {
+  list-style: none;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+details[open] > summary .chev {
+  transform: rotate(180deg);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-rank-s);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

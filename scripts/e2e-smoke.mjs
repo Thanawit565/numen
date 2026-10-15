@@ -1,0 +1,188 @@
+// ทดสอบปลายทางจริงในเบราว์เซอร์ (Microsoft Edge ที่ติดตั้งในเครื่อง ผ่าน playwright-core ไม่ต้องดาวน์โหลดเบราว์เซอร์)
+// รัน: npm run build && npm run e2e      ภาพหน้าจอเก็บที่ e2e-output/ (หรือโฟลเดอร์ใน E2E_OUT)
+import { spawn } from 'node:child_process';
+import { mkdirSync } from 'node:fs';
+import { chromium } from 'playwright-core';
+
+const PORT = 4173;
+const ORIGIN = `http://localhost:${PORT}`;
+const OUT = process.env.E2E_OUT || 'e2e-output';
+const PHONE = '0805654594';
+mkdirSync(OUT, { recursive: true });
+
+const results = [];
+const check = (name, ok, detail = '') => {
+  results.push({ name, ok });
+  console.log(`${ok ? 'ผ่าน' : 'ไม่ผ่าน'}  ${name}${detail ? '  — ' + detail : ''}`);
+};
+
+const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--port', String(PORT), '--strictPort'], {
+  stdio: 'ignore',
+});
+const stop = () => server.kill();
+process.on('exit', stop);
+
+async function waitForServer() {
+  for (let i = 0; i < 50; i++) {
+    try {
+      if ((await fetch(ORIGIN)).ok) return;
+    } catch {
+      /* ยังไม่พร้อม */
+    }
+    await new Promise((r) => setTimeout(r, 200));
+  }
+  throw new Error('preview server ไม่ขึ้น — รัน npm run build ก่อนหรือยัง');
+}
+
+try {
+  await waitForServer();
+  const browser = await chromium.launch({ channel: 'msedge', headless: true });
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 2,
+    isMobile: true,
+    hasTouch: true,
+    locale: 'th-TH',
+  });
+  const page = await context.newPage();
+
+  const requests = [];
+  page.on('request', (r) => requests.push(r.url()));
+  const pageErrors = [];
+  page.on('pageerror', (e) => pageErrors.push(String(e)));
+  // ข้อความ CSP ที่มี via= มาจากตัวตรวจของสคริปต์นี้เองที่จงใจยิงทดสอบ (เป็นหลักฐานว่า CSP บล็อกจริง) ไม่นับเป็น error ของเว็บ
+  page.on('console', (m) => m.type() === 'error' && !m.text().includes('via=') && pageErrors.push(m.text()));
+
+  // ---------- หน้าแรก ----------
+  await page.goto(ORIGIN);
+  await page.waitForSelector('#phone');
+  await page.screenshot({ path: `${OUT}/01-home.png`, fullPage: true });
+  check('หน้าแรกแสดงชื่อ NUMEN และข้อความความเป็นส่วนตัว',
+    (await page.textContent('h1')) === 'NUMEN' && (await page.textContent('body')).includes('เบอร์ของคุณคำนวณในเครื่อง ไม่ถูกส่งไปที่ไหน'));
+  check('lang=th', (await page.getAttribute('html', 'lang')) === 'th');
+
+  // CSP: JavaScript ต้องส่งคำขอเครือข่ายไม่ได้เลย — ดักที่ชั้นเครือข่าย ถ้าคำขอไปถึงตรงนี้แปลว่า CSP ไม่ได้บล็อก
+  const reachedNetwork = [];
+  await context.route(/^https?:\/\/example\.(com|org)\//, (route) => {
+    reachedNetwork.push(route.request().url());
+    return route.abort();
+  });
+  const fetchResult = await page.evaluate(async () => {
+    try { await fetch('https://example.com/?via=fetch'); return 'ส่งได้'; } catch { return 'ถูกบล็อก'; }
+  });
+  check('CSP: fetch ไปเว็บภายนอกถูกบล็อก', fetchResult === 'ถูกบล็อก', fetchResult);
+  await page.evaluate(() => { try { navigator.sendBeacon('https://example.com/?via=beacon', 'x'); } catch { /* ไม่เป็นไร */ } });
+  await page.evaluate(() => { try { new Image().src = 'https://example.org/?via=img'; } catch { /* ไม่เป็นไร */ } });
+  await page.waitForTimeout(600);
+  const control = await context.newPage();
+  await control.goto('about:blank');
+  await control.evaluate(() => fetch('https://example.com/?via=control').catch(() => {}));
+  await control.waitForTimeout(400);
+  await control.close();
+  check('ตัวควบคุม: หน้าที่ไม่มี CSP ส่งคำขอไปถึงตัวดักเครือข่ายได้ (ตัวดักทำงานจริง)', reachedNetwork.some((u) => u.includes('via=control')), reachedNetwork.join(', '));
+  const probeLeaks = reachedNetwork.filter((u) => !u.includes('via=control'));
+  check('CSP: sendBeacon และรูปภาพจากเว็บภายนอก ไปไม่ถึงเครือข่ายเลย', probeLeaks.length === 0, probeLeaks.join(', ') || 'ไม่มีคำขอหลุดออกไป');
+
+  // ---------- ตรวจรูปแบบเบอร์ ----------
+  const errText = async () => (await page.locator('#phone-error').textContent().catch(() => null)) ?? '';
+  await page.fill('#phone', '123');
+  await page.click('button[type=submit]');
+  check('เบอร์สั้น -> แจ้ง "ต้องมี 10 หลัก"', (await errText()).includes('10 หลัก'), await errText());
+  await page.fill('#phone', '0712345678');
+  await page.click('button[type=submit]');
+  check('ขึ้นต้นผิด -> แจ้งต้องขึ้นต้น 06/08/09', (await errText()).includes('06 08 หรือ 09'), await errText());
+  await page.fill('#phone', '');
+  await page.click('button[type=submit]');
+  check('ช่องว่าง -> แจ้งให้ใส่เบอร์', (await errText()).includes('กรุณาใส่เบอร์'), await errText());
+
+  // ---------- กรอกเบอร์ตัวอย่าง (PRD ส่วน 13) ----------
+  await page.fill('#phone', '');
+  await page.locator('#phone').pressSequentially(PHONE, { delay: 15 });
+  check('จัดรูปแบบขณะพิมพ์เป็น 080-565-4594', (await page.inputValue('#phone')) === '080-565-4594', await page.inputValue('#phone'));
+  await page.screenshot({ path: `${OUT}/02-home-filled.png` });
+  await page.click('button[type=submit]');
+  await page.waitForSelector('text=Athena');
+  await page.waitForLoadState('networkidle');
+
+  const body = await page.textContent('body');
+  check('ตัวละครหน้า Athena / หลัง Hermes / ตรา เกตุ', body.includes('Athena') && body.includes('Hermes') && body.includes('เกตุ'));
+  check('แรงค์ S และคะแนน 84.8', (await page.locator('[aria-label="แรงค์ S"]').count()) === 1 && body.includes('84.8'));
+  check('แถบสถานะ 4 ด้าน', (await page.locator('[role=progressbar]').count()) === 4);
+  check('สรุป 6 คู่ + ผลรวม 46', (await page.locator('ul.grid > li').count()) === 6 && body.includes('46'));
+  const topicTitles = await page.locator('h3').allTextContents();
+  check('คำทำนายครบ 6 หัวข้อ', topicTitles.length === 6, topicTitles.join(' | '));
+  check('ทุกหัวข้อมีป้ายเลขที่มีอิทธิพล', (await page.getByText('เลขที่มีอิทธิพล', { exact: true }).count()) === 6);
+  check('หัวข้อสุขภาพมี "ไม่ใช่คำแนะนำทางการแพทย์"', body.includes('ไม่ใช่คำแนะนำทางการแพทย์'));
+  check('ข้อความ "เพื่อความบันเทิง" ท้ายหน้า', body.includes('เพื่อความบันเทิง'));
+  check('หัวข้อ 6 ปิดท้ายด้วย "เปลี่ยนเบอร์ไหม: ไม่จำเป็น"', body.includes('เปลี่ยนเบอร์ไหม: ไม่จำเป็น'));
+
+  // เปิดทุกหัวข้อแล้วถ่ายภาพเต็มหน้า
+  const closed = page.locator('details:not([open]) > summary');
+  while ((await closed.count()) > 0) await closed.first().click();
+  await page.screenshot({ path: `${OUT}/03-result-full.png`, fullPage: true });
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.screenshot({ path: `${OUT}/04-result-top.png` });
+
+  // ---------- ภาพ / เลย์เอาต์มือถือ ----------
+  const imgs = await page.$$eval('img', (els) => els.map((e) => ({ ok: e.complete && e.naturalWidth > 0, src: e.src })));
+  check('รูปตัวละครโหลดครบ', imgs.length === 2 && imgs.every((i) => i.ok), imgs.map((i) => i.src.split('/').pop()).join(', '));
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  check('ไม่มีการเลื่อนแนวนอนบนจอ 390px', overflow <= 0, `เกิน ${overflow}px`);
+  const small = await page.$$eval('button, summary, input', (els) =>
+    els.filter((e) => e.getBoundingClientRect().height < 44 && e.getBoundingClientRect().height > 0).map((e) => e.textContent?.trim().slice(0, 20)));
+  check('ปุ่ม/ช่อง/หัวข้อพับ สูง ≥ 44px (แตะง่ายบนมือถือ)', small.length === 0, small.join(', '));
+
+  // ---------- ความเป็นส่วนตัว ----------
+  const state = await page.evaluate(() => ({
+    href: location.href,
+    ls: JSON.stringify({ ...localStorage }),
+    ss: JSON.stringify({ ...sessionStorage }),
+    cookie: document.cookie,
+    hist: JSON.stringify(history.state),
+  }));
+  const hasNumber = (s) => /0805654594|080-?565-?4594|5654594/.test(s);
+  check('เบอร์ไม่อยู่ใน URL', !hasNumber(state.href), state.href);
+  check('เบอร์ไม่อยู่ใน localStorage / sessionStorage / cookie / history.state',
+    !hasNumber(state.ls + state.ss + state.cookie + state.hist) && state.ls === '{}' && state.ss === '{}' && state.cookie === '');
+  const external = requests.filter((u) => !u.startsWith(ORIGIN) && !u.startsWith('data:') && !u.includes('via='));
+  check('ไม่มีคำขอเครือข่ายออกนอกเซิร์ฟเวอร์ของเราเลย', external.length === 0, external.join(', ') || `${requests.length} คำขอทั้งหมดเป็น same-origin`);
+  check('ไม่มีคำขอใดมีเบอร์', !requests.some(hasNumber));
+  check('คำขอทั้งหมดของแอป', true, requests.filter((u) => !u.includes('via=')).map((u) => u.replace(ORIGIN, '')).join(' '));
+
+  // ---------- ปุ่มย้อนกลับ ----------
+  await page.goBack();
+  await page.waitForSelector('#phone');
+  check('ปุ่มย้อนกลับของเบราว์เซอร์กลับหน้าแรก และช่องเบอร์ว่าง', (await page.inputValue('#phone')) === '');
+
+  // ---------- มีคู่ + ปุ่ม "ลองเบอร์อื่น" ----------
+  await page.locator('#phone').pressSequentially(PHONE, { delay: 5 });
+  await page.getByRole('radio', { name: 'มีคู่' }).click();
+  await page.click('button[type=submit]');
+  await page.waitForSelector('text=Athena');
+  const love = await page.locator('details', { hasText: 'ความรัก' }).first().textContent();
+  check('สถานะ "มีคู่" -> ความรักใช้ข้อความคนมีคู่', love.includes('คนมีคู่') && !love.includes('คนโสด'));
+  await page.getByRole('button', { name: 'ลองเบอร์อื่น' }).click();
+  await page.waitForSelector('#phone');
+  check('ปุ่ม "ลองเบอร์อื่น" กลับหน้าแรก', (await page.inputValue('#phone')) === '');
+
+  // ---------- ผลคงที่ + เบอร์ที่มีคู่เสีย ----------
+  await page.locator('#phone').pressSequentially('0613713713', { delay: 5 });
+  await page.click('button[type=submit]');
+  const t6 = page.locator('details', { hasText: 'สิ่งที่ต้องระวัง + แนวทางแก้' });
+  await t6.locator('summary').click();
+  await page.getByText('ถ้าจะเปลี่ยนเบอร์').waitFor({ state: 'visible' });
+  const bad = await page.textContent('body');
+  check('เบอร์คู่เสีย 061-371-3713: แรงค์ D และแสดงคู่เลขที่ควรมองหา', (await page.locator('[aria-label="แรงค์ D"]').count()) === 1 && bad.includes('15 · 36'));
+  await page.screenshot({ path: `${OUT}/05-result-bad-number.png`, fullPage: true });
+
+  check('ไม่มี error ใน console / หน้าเว็บ', pageErrors.length === 0, pageErrors.join(' || '));
+  await browser.close();
+} catch (e) {
+  check('สคริปต์ทดสอบรันจบโดยไม่พัง', false, String(e));
+} finally {
+  stop();
+}
+
+const failed = results.filter((r) => !r.ok);
+console.log(`\nสรุป: ผ่าน ${results.length - failed.length} / ${results.length}`);
+process.exit(failed.length ? 1 : 0);
