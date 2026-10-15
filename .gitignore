@@ -1,0 +1,26 @@
+# dependencies / build
+node_modules/
+dist/
+.wrangler/
+*.log
+
+# secrets — ห้ามเข้า repo เด็ดขาด
+.env
+.env.*
+*.pem
+*.key
+
+# Claude Code ส่วนตัว (ไม่แชร์)
+.claude/settings.local.json
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# ไฟล์ชั่วคราว/OS
+.DS_Store
+Thumbs.db
+
+# ไฟล์ภาพต้นฉบับแบบบีบอัด — ยังไม่ตรวจเนื้อหา ห้ามขึ้น repo จนกว่าจะแตกไฟล์และเลือกเฉพาะที่ใช้ (public/char-0..9.png)
+*.zip
