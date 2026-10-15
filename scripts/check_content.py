@@ -149,6 +149,26 @@ def check_sums(sums):
             err(f"sums[{s}].meaning ว่าง")
 
 
+def check_image(d, name):
+    """ภาพต้องมีใน public/ และเป็น JPEG ตามที่ตั้งไว้ (ขนาดจริง 896x1200 = 3:4; ถ้ามี Pillow จะตรวจขนาดด้วย)"""
+    path = ROOT / "public" / name
+    if not path.exists():
+        err(f"characters[{d}]: ไม่พบไฟล์ภาพ public/{name}")
+        return
+    if path.read_bytes()[:3] != bytes([0xFF, 0xD8, 0xFF]):
+        err(f"public/{name}: ไม่ใช่ไฟล์ JPEG จริง")
+        return
+    try:
+        from PIL import Image
+
+        with Image.open(path) as im:
+            w, h = im.size
+        if abs(w / h - 0.75) > 0.02:
+            warn(f"public/{name}: อัตราส่วน {w}x{h} ไม่ใช่ 3:4 เหมือนภาพอื่น")
+    except ImportError:
+        pass
+
+
 def check_planets_characters(planets, chars):
     for d in map(str, range(10)):
         p = planets.get(d)
@@ -167,8 +187,10 @@ def check_planets_characters(planets, chars):
                 err(f"characters[{d}].{f} ว่าง")
         if c.get("gender") not in ("ชาย", "หญิง"):
             err(f"characters[{d}].gender ต้องเป็น ชาย/หญิง")
-        if c.get("image") != f"char-{d}.png":
-            err(f"characters[{d}].image ต้องเป็น char-{d}.png")
+        if c.get("image") != f"char-{d}.jpg":
+            err(f"characters[{d}].image ต้องเป็น char-{d}.jpg")
+        else:
+            check_image(d, c["image"])
         if not isinstance(c.get("colors"), list) or not c["colors"]:
             err(f"characters[{d}].colors ว่าง")
 
