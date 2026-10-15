@@ -9,7 +9,8 @@ export type UiKey =
   | 'app_name' | 'tagline' | 'input_label' | 'input_placeholder' | 'status_label' | 'submit'
   | 'privacy_line' | 'back_button' | 'front_label' | 'back_label' | 'badge_label' | 'rank_label'
   | 'score_label' | 'axes_title' | 'summary_title' | 'summary_pairs' | 'summary_sum'
-  | 'predictions_title' | 'footer_note' | 'phone_label' | 'cast_title' | 'cast_note';
+  | 'predictions_title' | 'footer_note' | 'phone_label' | 'cast_title' | 'cast_note'
+  | 'flip_to_back' | 'flip_to_front' | 'flip_hint' | 'intro_title' | 'skip_intro';
 
 // ---------- คลังเนื้อหา (src/content/*.json) ----------
 

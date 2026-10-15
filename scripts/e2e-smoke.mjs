@@ -52,6 +52,7 @@ try {
     isMobile: true,
     hasTouch: true,
     locale: 'th-TH',
+    reducedMotion: 'reduce', // ข้ามฉากเปิดการ์ด (ทดสอบแยกท้ายไฟล์)
   });
   const page = await context.newPage();
 
@@ -131,7 +132,7 @@ try {
   check('ตัวละครหน้า Athena / หลัง Hermes / ตรา เกตุ', body.includes('Athena') && body.includes('Hermes') && body.includes('เกตุ'));
   check('แรงค์ S และคะแนน 84.8', (await page.locator('[aria-label="แรงค์ S"]').count()) === 1 && body.includes('84.8'));
   check('แถบสถานะ 4 ด้าน', (await page.locator('[role=progressbar]').count()) === 4);
-  check('สรุป 6 คู่ + ผลรวม 46', (await page.locator('ul.grid > li').count()) === 6 && body.includes('46'));
+  check('สรุป 6 คู่ + ผลรวม 46', (await page.locator('details').first().locator('ul.grid > li').count()) === 6 && body.includes('46'));
   const topicTitles = await page.locator('h3').allTextContents();
   check('คำทำนายครบ 6 หัวข้อ', topicTitles.length === 6, topicTitles.join(' | '));
   check('ทุกหัวข้อมีป้ายเลขที่มีอิทธิพล', (await page.getByText('เลขที่มีอิทธิพล', { exact: true }).count()) === 6);
@@ -150,8 +151,8 @@ try {
   await imagesLoaded(page, 'img');
   const imgs = await page.$$eval('img', (els) => els.map((e) => ({ ok: e.complete && e.naturalWidth > 0, src: e.src })));
   const imgNames = imgs.map((i) => i.src.split('/').pop()).sort();
-  check('รูปตัวละคร 2 + ฉากหลังของตัวละครทั้งสองโหลดครบ (Athena=5, Hermes=4)',
-    imgs.every((i) => i.ok) && JSON.stringify(imgNames) === JSON.stringify(['bg-4.jpg', 'bg-5.jpg', 'char-4.jpg', 'char-5.jpg']), imgNames.join(', '));
+  check('รูปตัวละคร 2 (หน้า Athena=5 / หลัง Hermes=4) + ฉากหลังของตัวละครหน้าโหลดครบ',
+    imgs.every((i) => i.ok) && JSON.stringify(imgNames) === JSON.stringify(['bg-5.jpg', 'char-4.jpg', 'char-5.jpg']), imgNames.join(', '));
   check('แสดงเบอร์เต็มให้ผู้ใช้ดูระหว่างอ่านผล (080-565-4594) พร้อมสถานะ',
     (await page.getByTestId('phone-full').textContent()) === '080-565-4594' && (await page.locator('section[aria-label="เบอร์ที่วิเคราะห์"]').textContent()).includes('โสด'));
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -186,6 +187,19 @@ try {
   });
   check('มือถือ: เนื้อหาเรียงคอลัมน์เดียวเต็มความกว้าง', m.heroLeft < 24 && m.heroRight > 390 - 24, `hero ${Math.round(m.heroLeft)}–${Math.round(m.heroRight)}px`);
 
+  // ---------- การ์ดพลิก 2 หน้า + กรอบแรงค์ ----------
+  const flipBtn = page.getByRole('button', { name: /พลิกดูร่างที่ซ่อนอยู่/ });
+  const card = page.getByTestId('flip-card');
+  check('การ์ดเริ่มที่ด้านหน้า (ยังไม่พลิก) และมีกรอบแรงค์ S', (await card.getAttribute('data-flipped')) === 'false' && (await card.locator('svg[data-rank="S"]').count()) === 2);
+  check('หน้าการ์ด: Athena + แรงค์ S + คะแนน 84.8 + ตราดาว เกตุ', await card.evaluate((el) => { const t = el.querySelector('.flip-face').textContent; return t.includes('Athena') && t.includes('84.8') && t.includes('เกตุ'); }));
+  await flipBtn.click();
+  await page.waitForTimeout(900);
+  check('กดปุ่มแล้วการ์ดพลิกไปด้านหลัง (aria-pressed=true)', (await card.getAttribute('data-flipped')) === 'true' && (await page.getByRole('button', { name: /พลิกกลับด้านหน้า/ }).getAttribute('aria-pressed')) === 'true');
+  check('หลังการ์ด: Hermes ร่างที่ซ่อนอยู่ พร้อมข้อความของตัวละคร', await card.evaluate((el) => { const t = el.querySelector('.flip-back').textContent; return t.includes('Hermes') && t.includes('ร่างที่ซ่อนอยู่') && t.includes('ลึกๆ'); }));
+  await card.click(); // แตะที่การ์ดก็พลิกกลับได้
+  await page.waitForTimeout(900);
+  check('แตะที่ตัวการ์ดพลิกกลับด้านหน้าได้', (await card.getAttribute('data-flipped')) === 'false');
+
   // ---------- ปุ่มย้อนกลับ ----------
   await page.goBack();
   await page.waitForSelector('#phone');
@@ -214,7 +228,7 @@ try {
 
   // ---------- จอคอมพิวเตอร์ 1440x900: ใช้พื้นที่เต็ม ไม่ใช่แถบแคบกลางจอ ----------
   await page.close();
-  const desk = await (await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'th-TH' })).newPage();
+  const desk = await (await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'th-TH', reducedMotion: 'reduce' })).newPage();
   const deskErrors = [];
   desk.on('pageerror', (e) => deskErrors.push(String(e)));
   await desk.goto(ORIGIN);
@@ -254,6 +268,34 @@ try {
   check('จอคอม: ย่อหน้าคำทำนายกว้างพออ่านสบาย (> 400px)', lay.textWidth > 400, `${Math.round(lay.textWidth)}px`);
   await desk.screenshot({ path: `${OUT}/07-desktop-result.png`, fullPage: true });
   check('จอคอม: ไม่มี error ในหน้าเว็บ', deskErrors.length === 0, deskErrors.join(' || '));
+
+  // ---------- ฉากเปิดการ์ดแบบกาชา (ผู้ใช้ปกติ ไม่ได้ลดการเคลื่อนไหว) ----------
+  const ictx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'th-TH', reducedMotion: 'no-preference' });
+  const ip = await ictx.newPage();
+  await ip.goto(ORIGIN);
+  await ip.waitForSelector('#phone');
+  await ip.locator('#phone').pressSequentially(PHONE, { delay: 5 });
+  await ip.click('button[type=submit]');
+  const dlg = ip.getByRole('dialog');
+  await dlg.waitFor({ state: 'visible', timeout: 3000 });
+  check('ฉากเปิดการ์ดขึ้นหลังกดดูผล พร้อมปุ่มข้าม', (await dlg.isVisible()) && (await dlg.getByRole('button', { name: /ข้าม/ }).isVisible()));
+  check('ฉากเปิดแสดงเลข 7 ตัวท้ายและดาวครบ 7 คู่', (await dlg.locator('.gacha-digit').count()) === 7 && (await dlg.locator('.gacha-symbol').count()) === 7 && (await dlg.locator('.gacha-digit').allTextContents()).join('') === '5654594');
+  await dlg.getByRole('button', { name: /ข้าม/ }).click();
+  await dlg.waitFor({ state: 'detached', timeout: 2000 });
+  check('กดข้ามแล้วฉากเปิดหายทันที และเห็นการ์ด', await ip.getByTestId('flip-card').isVisible());
+  await ip.getByRole('button', { name: 'ลองเบอร์อื่น' }).click();
+  await ip.waitForSelector('#phone');
+  await ip.locator('#phone').pressSequentially(PHONE, { delay: 5 });
+  const t0 = Date.now();
+  await ip.click('button[type=submit]');
+  await ip.getByRole('dialog').waitFor({ state: 'visible', timeout: 3000 });
+  await ip.getByRole('dialog').waitFor({ state: 'detached', timeout: 6000 });
+  const introMs = Date.now() - t0;
+  check('ฉากเปิดจบเองภายใน 2–3.5 วินาที (PRD: 2–3 วินาที)', introMs >= 2000 && introMs <= 3500, `${introMs} มิลลิวินาที`);
+  await ip.waitForTimeout(1000);
+  check('หลังฉากเปิด การ์ดแสดงผลครบ (Athena, 84.8)', (await ip.getByTestId('flip-card').textContent()).includes('Athena'));
+  await ip.keyboard.press('Escape');
+  await ictx.close();
 
   check('ไม่มี error ใน console / หน้าเว็บ', pageErrors.length === 0, pageErrors.join(' || '));
   await browser.close();

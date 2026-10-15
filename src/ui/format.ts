@@ -15,6 +15,9 @@ export function formatPhoneInput(raw: string): string {
 
 export const rankColor = (rank: Rank): string => `var(--color-rank-${rank.toLowerCase()})`;
 
+/** สีตัวอักษรบนพื้นสีแรงค์ให้คอนทราสต์พอ: ม่วง/ฟ้า/สนิม (A/B/E) ใช้ขาว ที่เหลือใช้น้ำตาลเข้ม */
+export const rankInk = (rank: Rank): string => (rank === 'A' || rank === 'B' || rank === 'E' ? '#ffffff' : '#3a2a05');
+
 /** สีแถบสถานะตามระดับ 1–5 (ต่ำ = สนิม, สูง = ทอง) */
 export const levelColor = (level: number): string =>
   (['var(--color-rank-e)', 'var(--color-rank-d)', 'var(--color-rank-c)', 'var(--color-rank-b)', 'var(--color-rank-s)'][level - 1] as string);
