@@ -27,6 +27,19 @@ function Portrait({ pick, className, eager }: { pick: CharacterPick; className?:
   );
 }
 
+/** ฉากเต็มหน้าจอของตัวละครหน้า (ติดจอขณะเลื่อน) — ครอบด้วยม่านทองบางๆ ให้เข้ากับธีมสว่าง ข้อความทั้งหมดต้องอยู่บนการ์ด .frost เสมอ ห้ามวางบนฉากตรงๆ */
+function PageScene({ pick }: { pick: CharacterPick }) {
+  return (
+    <div aria-hidden className="fixed inset-0 -z-10">
+      <img src={assetUrl(pick.background)} alt="" width={960} height={717} decoding="async" className="h-full w-full object-cover" />
+      <div
+        className="absolute inset-0"
+        style={{ background: 'linear-gradient(180deg, rgba(255,240,191,0.30) 0%, rgba(255,250,240,0.12) 55%, rgba(255,240,191,0.22) 100%)' }}
+      />
+    </div>
+  );
+}
+
 /** ภาพฉากหลังของตัวละคร (ตกแต่งอย่างเดียว ไม่มีความหมายสำหรับโปรแกรมอ่านหน้าจอ) */
 function Scene({ pick }: { pick: CharacterPick }) {
   return (
@@ -47,7 +60,7 @@ function PhoneBanner({ a }: { a: Analysis }) {
   return (
     <section
       aria-label={ui.phone_label}
-      className="mb-4 flex items-center justify-between gap-3 rounded-2xl border border-line bg-card/85 px-4 py-3"
+      className="frost mb-4 flex items-center justify-between gap-3 rounded-2xl border border-line px-4 py-3"
     >
       <div className="min-w-0">
         <div className="text-xs text-ink-soft">{ui.phone_label}</div>
@@ -68,16 +81,15 @@ function Hero({ a }: { a: Analysis }) {
   return (
     <section
       aria-label={`${ui.rank_label} ${a.rank}`}
-      className="relative overflow-hidden rounded-3xl border-[3px]"
+      className="frost relative overflow-hidden rounded-3xl border-[3px]"
       style={{ borderColor: color, boxShadow: a.rank === 'S' ? `0 0 34px -4px ${color}` : '0 8px 24px -12px rgba(58,46,20,0.5)' }}
     >
-      <Scene pick={front} />
       <div className="relative p-3.5">
         <div className="flex gap-3">
           <div className="w-[46%] shrink-0">
             <Portrait pick={front} eager className="w-full shadow-lg ring-2 ring-white/80" />
           </div>
-          <div className="frost flex min-w-0 flex-1 flex-col rounded-2xl p-3 shadow-md">
+          <div className="flex min-w-0 flex-1 flex-col rounded-2xl bg-paper-2/70 p-3 shadow-sm ring-1 ring-line">
             <div className="text-[11px] font-medium text-gold-deep">{ui.front_label}</div>
             <div className="mt-1 flex items-center gap-2.5">
               <div
@@ -136,7 +148,7 @@ function Hero({ a }: { a: Analysis }) {
 
 function Axes({ a }: { a: Analysis }) {
   return (
-    <section className="mt-5 rounded-3xl border border-line bg-card/85 p-4" aria-labelledby="axes-title">
+    <section className="frost mt-5 rounded-3xl border border-line p-4" aria-labelledby="axes-title">
       <h2 id="axes-title" className="mb-3 text-base font-semibold text-ink">
         {ui.axes_title}
       </h2>
@@ -166,7 +178,7 @@ function Axes({ a }: { a: Analysis }) {
 
 function Summary({ a }: { a: Analysis }) {
   return (
-    <details open className="mt-5 rounded-3xl border border-line bg-card/85 lg:mt-0">
+    <details open className="frost mt-5 rounded-3xl border border-line lg:mt-0">
       <summary className="flex min-h-14 cursor-pointer items-center justify-between gap-3 p-4">
         <span className="text-base font-semibold text-ink">{ui.summary_title}</span>
         <Chevron />
@@ -194,7 +206,7 @@ function Summary({ a }: { a: Analysis }) {
 
 function TopicCard({ topic, defaultOpen }: { topic: Topic; defaultOpen: boolean }) {
   return (
-    <details open={defaultOpen} className="rounded-3xl border border-line bg-card/85">
+    <details open={defaultOpen} className="frost rounded-3xl border border-line">
       <summary className="flex min-h-14 cursor-pointer items-center justify-between gap-3 p-4">
         <h3 className="text-base font-semibold text-ink">{topic.title}</h3>
         <Chevron />
@@ -243,15 +255,17 @@ export function Result({ analysis: a, onBack }: Props) {
   // จอใหญ่มีที่พอ: เปิดคำทำนายทุกหัวข้อให้อ่านต่อเนื่อง · มือถือเปิดแค่หัวข้อแรก
   const wide = useMediaQuery(WIDE_QUERY);
   return (
+    <div className="isolate min-h-dvh">
+    <PageScene pick={a.character.front} />
     <main className="mx-auto w-full max-w-md px-4 pb-12 pt-4 lg:max-w-6xl lg:px-8 lg:pt-6">
-      <header className="mb-3 flex items-center justify-between">
+      <header className="frost mb-3 flex items-center justify-between rounded-2xl border border-line py-1.5 pl-4 pr-1.5">
         <span className="bg-gradient-to-b from-[#e8b83a] to-[#8a6212] bg-clip-text text-xl font-bold tracking-[0.3em] text-transparent">
           {ui.app_name}
         </span>
         <button
           type="button"
           onClick={onBack}
-          className="min-h-11 rounded-full border border-line bg-card/85 px-4 text-sm font-medium text-ink"
+          className="min-h-11 rounded-full border border-line bg-card px-4 text-sm font-medium text-ink"
         >
           {ui.back_button}
         </button>
@@ -268,7 +282,7 @@ export function Result({ analysis: a, onBack }: Props) {
         <div>
           <Summary a={a} />
 
-          <h2 className="mb-3 mt-8 text-lg font-bold text-ink">{ui.predictions_title}</h2>
+          <h2 className="frost mb-3 mt-8 inline-block rounded-full border border-line px-4 py-1.5 text-lg font-bold text-ink">{ui.predictions_title}</h2>
           <div className="space-y-3">
             {a.topics.map((t, i) => (
               <TopicCard key={t.id} topic={t} defaultOpen={wide || i === 0} />
@@ -277,10 +291,11 @@ export function Result({ analysis: a, onBack }: Props) {
         </div>
       </div>
 
-      <footer className="mt-8 space-y-1 text-center text-xs leading-relaxed text-ink-soft">
+      <footer className="frost mt-8 space-y-1 rounded-2xl border border-line p-3 text-center text-xs leading-relaxed text-ink-soft">
         <p>{ui.footer_note}</p>
         <p>{a.disclaimer}</p>
       </footer>
     </main>
+    </div>
   );
 }
