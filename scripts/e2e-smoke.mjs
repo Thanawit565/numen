@@ -1,7 +1,7 @@
 // ทดสอบปลายทางจริงในเบราว์เซอร์ (Microsoft Edge ที่ติดตั้งในเครื่อง ผ่าน playwright-core ไม่ต้องดาวน์โหลดเบราว์เซอร์)
 // รัน: npm run build && npm run e2e      ภาพหน้าจอเก็บที่ e2e-output/ (หรือโฟลเดอร์ใน E2E_OUT)
 import { spawn } from 'node:child_process';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { chromium } from 'playwright-core';
 
 // ตั้ง E2E_URL=https://… เพื่อทดสอบเว็บจริงที่ deploy แล้ว (ไม่เปิดเซิร์ฟเวอร์ในเครื่อง) ไม่ตั้ง = ทดสอบ dist/ ในเครื่อง
@@ -215,6 +215,61 @@ try {
   await page.getByRole('button', { name: 'ลองเบอร์อื่น' }).click();
   await page.waitForSelector('#phone');
   check('ปุ่ม "ลองเบอร์อื่น" กลับหน้าแรก', (await page.inputValue('#phone')) === '');
+
+  // ---------- หน้า "วิธีคำนวณ" (M4) ----------
+  const cfg = JSON.parse(readFileSync('src/content/config.json', 'utf-8'));
+  const pairsJson = JSON.parse(readFileSync('src/content/pairs.json', 'utf-8'));
+  const byPol = (p) => Object.values(pairsJson).filter((e) => e.polarity === p).length;
+  await page.getByRole('link', { name: 'วิธีคำนวณและที่มา' }).click();
+  await page.getByTestId('method-title').waitFor();
+  check('หน้าแรก -> ลิงก์ "วิธีคำนวณและที่มา" เปิดหน้าวิธีคำนวณ (hash ไม่มีเบอร์ ชื่อแท็บถูก)',
+    (await page.getByTestId('method-title').textContent()) === 'วิธีคำนวณ' && page.url().endsWith('#/method') && (await page.title()).includes('วิธีคำนวณ'), page.url());
+  check('หน้าวิธีคำนวณมี 13 หัวข้อ', (await page.locator('main section').count()) === 13);
+  check('ตารางดาว 10 ดวง + ตารางน้ำหนัก 4 ด้าน', (await page.locator('#m-planets tbody tr').count()) === 10 && (await page.locator('#m-axes tbody tr').count()) === 4);
+  const pc = {};
+  for (const k of ['2', '1', '-1', '-2']) pc[k] = await page.locator(`[data-testid="pairs-${k}"] li`).count();
+  check('รายการคู่เลขดี/เสียตรงกับ pairs.json (55 ชุด)', pc['2'] === byPol(2) && pc['1'] === byPol(1) && pc['-1'] === byPol(-1) && pc['-2'] === byPol(-2) && pc['2'] + pc['1'] + pc['-1'] + pc['-2'] === 55, JSON.stringify(pc));
+  check('รายการผลรวมครบ 76 ค่า', (await page.locator('[data-testid^="sums-"] li').count()) === 76);
+  const formula = await page.getByTestId('formula').textContent();
+  check('สูตรคะแนนรวมแสดงน้ำหนักจาก config', formula.includes(`${Math.round(cfg.axisWeight * 100)}%`) && formula.includes(`${Math.round(cfg.sumWeight * 100)}%`), formula);
+  const rankRows = await page.locator('#m-rank tbody tr').allTextContents();
+  check('ตารางแรงค์ 6 แถว เกณฑ์ตรงกับ config (แก้ config แล้วหน้านี้ตามเอง)',
+    rankRows.length === 6 && rankRows[0].includes(`≥ ${cfg.rankCutoffs.S}`) && rankRows[4].includes(`≥ ${cfg.rankCutoffs.D}`) && rankRows[5].includes(String(cfg.rankCutoffs.D)), rankRows.map((r) => r.slice(0, 22)).join(' | '));
+  const srcs = await page.$$eval('#m-sources a', (as) => as.map((a) => ({ href: a.href, rel: a.rel, target: a.target })));
+  check('แหล่งอ้างอิง 12 ลิงก์ https เปิดแท็บใหม่แบบ noopener', srcs.length === 12 && srcs.every((x) => x.href.startsWith('https://') && x.rel.includes('noopener') && x.target === '_blank'));
+  await page.locator('#m-characters').scrollIntoViewIfNeeded();
+  check('ภาพย่อตัวละครในตารางโหลดเมื่อเลื่อนถึง (10 ภาพ)', await imagesLoaded(page, '#m-characters img', 15000));
+  const mOverflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  check('หน้าวิธีคำนวณไม่เลื่อนแนวนอนบนจอ 390px', mOverflow <= 0, `เกิน ${mOverflow}px`);
+  await page.getByRole('button', { name: /กลับ/ }).first().click();
+  await page.waitForSelector('#phone');
+  check('ปุ่ม "กลับ" จากวิธีคำนวณ -> หน้าแรก (hash หาย ชื่อแท็บคืน)', !page.url().includes('#/method') && (await page.title()).startsWith('NUMEN'), `${page.url()} | ${await page.title()}`);
+
+  // เปิดวิธีคำนวณจากหน้าผลลัพธ์ แล้วย้อนกลับ ผลลัพธ์ต้องไม่หาย (เบอร์อยู่ในหน่วยความจำเท่านั้น ไม่ให้ผู้ใช้กรอกใหม่)
+  await page.locator('#phone').pressSequentially(PHONE, { delay: 5 });
+  await page.click('button[type=submit]');
+  await page.getByTestId('phone-full').waitFor();
+  await page.getByRole('link', { name: 'วิธีคำนวณและที่มา' }).click();
+  await page.getByTestId('method-title').waitFor();
+  await page.getByRole('button', { name: /กลับ/ }).first().click();
+  await page.getByTestId('phone-full').waitFor({ timeout: 3000 });
+  check('ผลลัพธ์ -> วิธีคำนวณ -> ปุ่มกลับ: ผลลัพธ์เดิมยังอยู่ (080-565-4594)', (await page.getByTestId('phone-full').textContent()) === '080-565-4594');
+  await page.getByRole('link', { name: 'วิธีคำนวณและที่มา' }).click();
+  await page.getByTestId('method-title').waitFor();
+  await page.goBack();
+  await page.getByTestId('phone-full').waitFor({ timeout: 3000 });
+  check('ปุ่มย้อนกลับของเบราว์เซอร์จากวิธีคำนวณ: ผลลัพธ์เดิมยังอยู่', (await page.getByTestId('phone-full').textContent()) === '080-565-4594');
+  await page.goBack(); // กลับหน้าแรก
+  await page.waitForSelector('#phone');
+
+  // เปิดลิงก์ #/method ตรงๆ (เช่นเพื่อนส่งลิงก์ให้)
+  const p2 = await context.newPage();
+  await p2.goto(`${ORIGIN}/#/method`);
+  await p2.getByTestId('method-title').waitFor();
+  await p2.getByRole('button', { name: /กลับ/ }).first().click();
+  await p2.waitForSelector('#phone');
+  check('เปิดลิงก์ /#/method ตรงๆ ได้ และปุ่มกลับไปหน้าแรก (ล้าง hash)', !p2.url().includes('#/method'), p2.url());
+  await p2.close();
 
   // ---------- ผลคงที่ + เบอร์ที่มีคู่เสีย ----------
   await page.locator('#phone').pressSequentially('0613713713', { delay: 5 });

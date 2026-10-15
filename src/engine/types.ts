@@ -10,7 +10,7 @@ export type UiKey =
   | 'privacy_line' | 'back_button' | 'front_label' | 'back_label' | 'badge_label' | 'rank_label'
   | 'score_label' | 'axes_title' | 'summary_title' | 'summary_pairs' | 'summary_sum'
   | 'predictions_title' | 'footer_note' | 'phone_label' | 'cast_title' | 'cast_note'
-  | 'flip_to_back' | 'flip_to_front' | 'flip_hint' | 'intro_title' | 'skip_intro';
+  | 'flip_to_back' | 'flip_to_front' | 'flip_hint' | 'intro_title' | 'skip_intro' | 'method_link' | 'method_back';
 
 // ---------- คลังเนื้อหา (src/content/*.json) ----------
 
@@ -98,6 +98,36 @@ export interface Config {
   rankTargets: Record<Rank, number>;
   repeatThreshold: number;
   caution: { min: number; max: number };
+}
+
+// ---------- หน้า "วิธีคำนวณ" (src/content/method.json) ----------
+
+export interface MethodSection {
+  id: string;
+  title: string;
+  paragraphs?: string[];
+  bullets?: string[];
+  zones_table?: string[][];
+  note?: string;
+}
+
+export interface MethodContent {
+  title: string;
+  subtitle: string;
+  version_note: string;
+  toc_title: string;
+  labels: {
+    table_digit: string; table_star: string; table_meaning: string; table_zone: string; table_positions: string;
+    table_topic: string; table_axis: string; table_rank: string; table_cutoff: string; table_target: string;
+    table_frame: string; table_character: string; table_traits: string; below: string;
+    pair_levels: Record<'2' | '1' | '-1' | '-2', string>;
+    sum_levels: Record<SumLevel, string>;
+    rank_frames: Record<Rank, string>;
+    formula_title: string; formula: string; penalty_zero: string; penalty_last: string;
+    sum_scores_title: string; points: string; values: string; source_open: string; back_to_top: string;
+  };
+  sections: MethodSection[];
+  sources: { name: string; url: string; note: string }[];
 }
 
 export interface Content {

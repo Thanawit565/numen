@@ -1,3 +1,3 @@
 export * from './types';
 export { analyze, normalizePhone, PhoneError, pairKey, axisRaw, round1, rankOf } from './engine';
-export { content } from './content';
+export { content, methodContent } from './content';

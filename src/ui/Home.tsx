@@ -39,9 +39,10 @@ function Cast() {
 
 interface Props {
   onSubmit: (phone: string, status: Status) => void;
+  onOpenMethod: () => void;
 }
 
-export function Home({ onSubmit }: Props) {
+export function Home({ onSubmit, onOpenMethod }: Props) {
   const [value, setValue] = useState('');
   const [status, setStatus] = useState<Status>('single');
   const [error, setError] = useState<string | null>(null);
@@ -142,6 +143,16 @@ export function Home({ onSubmit }: Props) {
       </form>
 
       <p className="frost mt-4 rounded-2xl border border-line px-4 py-2.5 text-center text-xs leading-relaxed text-ink-soft">{disclaimer_general}</p>
+      <a
+        href="#/method"
+        onClick={(e) => {
+          e.preventDefault();
+          onOpenMethod();
+        }}
+        className="frost mx-auto mt-3 flex min-h-11 w-fit items-center rounded-full border border-line px-5 text-sm font-medium text-gold-deep underline underline-offset-2"
+      >
+        {ui.method_link}
+      </a>
       </div>
       <Cast />
     </main>

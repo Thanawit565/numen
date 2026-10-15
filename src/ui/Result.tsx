@@ -111,9 +111,10 @@ function TopicCard({ topic, defaultOpen }: { topic: Topic; defaultOpen: boolean 
 interface Props {
   analysis: Analysis;
   onBack: () => void;
+  onOpenMethod: () => void;
 }
 
-export function Result({ analysis: a, onBack }: Props) {
+export function Result({ analysis: a, onBack, onOpenMethod }: Props) {
   // จอใหญ่มีที่พอ: เปิดคำทำนายทุกหัวข้อให้อ่านต่อเนื่อง · มือถือเปิดแค่หัวข้อแรก
   const wide = useMediaQuery(WIDE_QUERY);
   // ฉากเปิดการ์ด: ผู้ใช้ที่ตั้งค่า "ลดการเคลื่อนไหว" ข้ามทั้งหมด (เห็นการ์ดทันที ไม่มีแอนิเมชัน)
@@ -161,6 +162,18 @@ export function Result({ analysis: a, onBack }: Props) {
       <footer className="frost mt-8 space-y-1 rounded-2xl border border-line p-3 text-center text-xs leading-relaxed text-ink-soft">
         <p>{ui.footer_note}</p>
         <p>{a.disclaimer}</p>
+        <p>
+          <a
+            href="#/method"
+            onClick={(e) => {
+              e.preventDefault();
+              onOpenMethod();
+            }}
+            className="inline-flex min-h-11 items-center px-3 font-medium text-gold-deep underline underline-offset-2"
+          >
+            {ui.method_link}
+          </a>
+        </p>
       </footer>
     </main>
     </div>
