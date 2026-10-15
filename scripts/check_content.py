@@ -195,6 +195,10 @@ def check_planets_characters(planets, chars):
             err(f"characters[{d}].background ต้องเป็น bg/bg-{d}.jpg")
         else:
             check_image(d, c["background"], ratio=960 / 717)
+        if c.get("thumb") != f"thumb/char-{d}.jpg":
+            err(f"characters[{d}].thumb ต้องเป็น thumb/char-{d}.jpg")
+        else:
+            check_image(d, c["thumb"])
         if not isinstance(c.get("colors"), list) or not c["colors"]:
             err(f"characters[{d}].colors ว่าง")
 
@@ -222,7 +226,7 @@ def check_tiers(t):
             err(f"tiers.labels.rank_meanings.{r} ว่าง")
     ui_keys = ("app_name tagline input_label input_placeholder status_label submit privacy_line back_button "
                "front_label back_label badge_label rank_label score_label axes_title summary_title summary_pairs "
-               "summary_sum predictions_title footer_note phone_label").split()
+               "summary_sum predictions_title footer_note phone_label cast_title cast_note").split()
     for k in ui_keys:
         if not str(lab.get("ui", {}).get(k, "")).strip():
             err(f"tiers.labels.ui.{k} ว่าง")

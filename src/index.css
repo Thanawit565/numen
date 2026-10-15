@@ -67,6 +67,14 @@ details[open] > summary .chev {
   backdrop-filter: blur(6px);
 }
 
+/* ลอยติดจอเฉพาะจอใหญ่ที่สูงพอ (กว้าง ≥1024px และสูง ≥820px) — ไม่งั้นส่วนล่างของคอลัมน์จะถูกตัดตอนเลื่อน */
+@media (min-width: 1024px) and (min-height: 820px) {
+  .tall-sticky {
+    position: sticky;
+    top: 1rem;
+  }
+}
+
 :focus-visible {
   outline: 3px solid var(--color-gold);
   outline-offset: 2px;

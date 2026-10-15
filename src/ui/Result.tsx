@@ -1,5 +1,6 @@
 import { AXES, content, type Analysis, type CharacterPick, type Topic } from '../engine';
 import { formatPhoneInput, levelColor, pairColor, rankColor } from './format';
+import { useMediaQuery, WIDE_QUERY } from './useMediaQuery';
 
 const { labels } = content.tiers;
 const { ui } = labels;
@@ -115,7 +116,7 @@ function Hero({ a }: { a: Analysis }) {
           <div
             aria-hidden
             className="absolute inset-0"
-            style={{ background: 'linear-gradient(90deg, rgba(255,250,240,0.1) 0%, rgba(255,250,240,0.9) 52%)' }}
+            style={{ background: 'linear-gradient(90deg, rgba(255,250,240,0.05) 0px, rgba(255,250,240,0.93) 88px)' }}
           />
           <div className="relative flex items-center gap-3 p-3">
             <Portrait pick={back} className="w-16 shrink-0 shadow-md ring-2 ring-white/80" />
@@ -165,14 +166,14 @@ function Axes({ a }: { a: Analysis }) {
 
 function Summary({ a }: { a: Analysis }) {
   return (
-    <details open className="mt-5 rounded-3xl border border-line bg-card/85">
+    <details open className="mt-5 rounded-3xl border border-line bg-card/85 lg:mt-0">
       <summary className="flex min-h-14 cursor-pointer items-center justify-between gap-3 p-4">
         <span className="text-base font-semibold text-ink">{ui.summary_title}</span>
         <Chevron />
       </summary>
       <div className="px-4 pb-4">
         <p className="mb-2 text-xs text-ink-soft">{ui.summary_pairs}</p>
-        <ul className="grid grid-cols-3 gap-2">
+        <ul className="grid grid-cols-3 gap-2 lg:grid-cols-6">
           {a.pairs.map((p) => (
             <li key={p.index} className="rounded-2xl border-2 bg-paper px-2 py-2.5 text-center" style={{ borderColor: pairColor(p.polarity) }}>
               <div className="text-xl font-bold text-ink">{p.digits}</div>
@@ -239,8 +240,10 @@ interface Props {
 }
 
 export function Result({ analysis: a, onBack }: Props) {
+  // จอใหญ่มีที่พอ: เปิดคำทำนายทุกหัวข้อให้อ่านต่อเนื่อง · มือถือเปิดแค่หัวข้อแรก
+  const wide = useMediaQuery(WIDE_QUERY);
   return (
-    <main className="mx-auto w-full max-w-md px-4 pb-12 pt-4">
+    <main className="mx-auto w-full max-w-md px-4 pb-12 pt-4 lg:max-w-6xl lg:px-8 lg:pt-6">
       <header className="mb-3 flex items-center justify-between">
         <span className="bg-gradient-to-b from-[#e8b83a] to-[#8a6212] bg-clip-text text-xl font-bold tracking-[0.3em] text-transparent">
           {ui.app_name}
@@ -254,16 +257,24 @@ export function Result({ analysis: a, onBack }: Props) {
         </button>
       </header>
 
-      <PhoneBanner a={a} />
-      <Hero a={a} />
-      <Axes a={a} />
-      <Summary a={a} />
+      {/* มือถือ: คอลัมน์เดียวเรียงตามลำดับ · จอใหญ่ (lg+): ซ้าย = เบอร์ + การ์ดตัวละคร (ลอยติดจอ) ขวา = แถบ/สรุป/คำทำนาย */}
+      <div className="lg:grid lg:grid-cols-[minmax(380px,460px)_minmax(0,1fr)] lg:items-start lg:gap-8">
+        <div className="tall-sticky">
+          <PhoneBanner a={a} />
+          <Hero a={a} />
+          <Axes a={a} />
+        </div>
 
-      <h2 className="mb-3 mt-8 text-lg font-bold text-ink">{ui.predictions_title}</h2>
-      <div className="space-y-3">
-        {a.topics.map((t, i) => (
-          <TopicCard key={t.id} topic={t} defaultOpen={i === 0} />
-        ))}
+        <div>
+          <Summary a={a} />
+
+          <h2 className="mb-3 mt-8 text-lg font-bold text-ink">{ui.predictions_title}</h2>
+          <div className="space-y-3">
+            {a.topics.map((t, i) => (
+              <TopicCard key={t.id} topic={t} defaultOpen={wide || i === 0} />
+            ))}
+          </div>
+        </div>
       </div>
 
       <footer className="mt-8 space-y-1 text-center text-xs leading-relaxed text-ink-soft">

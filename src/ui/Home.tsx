@@ -3,6 +3,38 @@ import { content, normalizePhone, type Status } from '../engine';
 import { formatPhoneInput } from './format';
 
 const { ui, errors, status_names, disclaimer_general } = content.tiers.labels;
+const CAST_ORDER = [1, 2, 3, 4, 5, 6, 7, 8, 9, 0];
+const assetUrl = (name: string) => `${import.meta.env.BASE_URL}${name}`;
+
+/** แผงตัวละครทั้ง 10 — แสดงเฉพาะจอใหญ่ (lg+) เพื่อใช้พื้นที่ข้างฟอร์ม; ใช้ภาพย่อเบาๆ */
+function Cast() {
+  return (
+    <aside aria-label={ui.cast_title} className="hidden rounded-3xl border border-line bg-card/70 p-6 lg:block">
+      <h2 className="text-lg font-bold text-ink">{ui.cast_title}</h2>
+      <p className="mt-1 text-sm text-ink-soft">{ui.cast_note}</p>
+      <ul className="mt-5 grid grid-cols-5 gap-3">
+        {CAST_ORDER.map((d) => {
+          const c = content.characters[String(d)];
+          if (!c) return null;
+          return (
+            <li key={d} className="text-center">
+              <img
+                src={assetUrl(c.thumb)}
+                alt={`${c.name} ${c.class}`}
+                width={240}
+                height={321}
+                loading="lazy"
+                className="aspect-[3/4] w-full rounded-xl object-cover object-top shadow ring-2 ring-white"
+              />
+              <div className="mt-1.5 text-sm font-semibold leading-tight text-ink">{c.name}</div>
+              <div className="text-[11px] leading-tight text-ink-soft">{c.class}</div>
+            </li>
+          );
+        })}
+      </ul>
+    </aside>
+  );
+}
 
 interface Props {
   onSubmit: (phone: string, status: Status) => void;
@@ -25,7 +57,8 @@ export function Home({ onSubmit }: Props) {
   }
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center px-5 py-10">
+    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center px-5 py-10 lg:grid lg:max-w-6xl lg:grid-cols-[minmax(0,460px)_minmax(0,1fr)] lg:items-center lg:gap-14 lg:px-8">
+      <div>
       <header className="mb-8 text-center">
         <div aria-hidden className="mx-auto mb-2 text-5xl text-gold drop-shadow-[0_2px_8px_rgba(226,174,47,0.55)]">
           ✦
@@ -107,6 +140,8 @@ export function Home({ onSubmit }: Props) {
       </form>
 
       <p className="mt-6 text-center text-xs leading-relaxed text-ink-soft/80">{disclaimer_general}</p>
+      </div>
+      <Cast />
     </main>
   );
 }

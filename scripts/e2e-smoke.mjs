@@ -153,6 +153,15 @@ try {
   check('ไม่มีคำขอใดมีเบอร์', !requests.some(hasNumber));
   check('คำขอทั้งหมดของแอป', true, requests.filter((u) => !u.includes('via=')).map((u) => u.replace(ORIGIN, '')).join(' '));
 
+  // ---------- เลย์เอาต์มือถือ: คอลัมน์เดียว ----------
+  const m = await page.evaluate(() => {
+    const box = (sel) => document.querySelector(sel)?.getBoundingClientRect();
+    const hero = box('section[aria-label^="แรงค์"]');
+    const topic = box('details h3')?.left;
+    return { heroLeft: hero.left, heroRight: hero.right, topicLeft: topic };
+  });
+  check('มือถือ: เนื้อหาเรียงคอลัมน์เดียวเต็มความกว้าง', m.heroLeft < 24 && m.heroRight > 390 - 24, `hero ${Math.round(m.heroLeft)}–${Math.round(m.heroRight)}px`);
+
   // ---------- ปุ่มย้อนกลับ ----------
   await page.goBack();
   await page.waitForSelector('#phone');
@@ -178,6 +187,48 @@ try {
   const bad = await page.textContent('body');
   check('เบอร์คู่เสีย 061-371-3713: แรงค์ D และแสดงคู่เลขที่ควรมองหา', (await page.locator('[aria-label="แรงค์ D"]').count()) === 1 && bad.includes('15 · 36'));
   await page.screenshot({ path: `${OUT}/05-result-bad-number.png`, fullPage: true });
+
+  // ---------- จอคอมพิวเตอร์ 1440x900: ใช้พื้นที่เต็ม ไม่ใช่แถบแคบกลางจอ ----------
+  await page.close();
+  const desk = await (await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'th-TH' })).newPage();
+  const deskErrors = [];
+  desk.on('pageerror', (e) => deskErrors.push(String(e)));
+  await desk.goto(ORIGIN);
+  await desk.waitForSelector('#phone');
+  const cast = desk.locator('aside[aria-label="ตัวละครทั้ง 10 ดาว"]');
+  check('จอคอม: หน้าแรกแสดงตัวละครทั้ง 10 ข้างฟอร์ม', (await cast.isVisible()) && (await cast.locator('img').count()) === 10);
+  const castImgs = await cast.locator('img').evaluateAll((els) => els.map((e) => e.complete && e.naturalWidth > 0));
+  check('จอคอม: ภาพย่อตัวละครโหลดครบ', castImgs.every(Boolean), String(castImgs.length));
+  const homeBox = await desk.evaluate(() => {
+    const f = document.querySelector('form').getBoundingClientRect();
+    const c = document.querySelector('aside').getBoundingClientRect();
+    return { formRight: f.right, castLeft: c.left, castWidth: c.width };
+  });
+  check('จอคอม: ฟอร์มกับแผงตัวละครอยู่เคียงข้างกัน', homeBox.formRight < homeBox.castLeft && homeBox.castWidth > 500, JSON.stringify(homeBox));
+  await desk.screenshot({ path: `${OUT}/06-desktop-home.png` });
+
+  await desk.locator('#phone').pressSequentially(PHONE, { delay: 5 });
+  await desk.click('button[type=submit]');
+  await desk.waitForSelector('text=Athena');
+  await desk.waitForLoadState('networkidle');
+  const lay = await desk.evaluate(() => {
+    const r = (sel) => document.querySelector(sel).getBoundingClientRect();
+    const hero = r('section[aria-label^="แรงค์"]');
+    const summary = r('details');
+    return {
+      heroRight: hero.right, summaryLeft: summary.left, summaryTop: summary.top, heroTop: hero.top,
+      overflow: document.documentElement.scrollWidth - innerWidth,
+      openTopics: [...document.querySelectorAll('details')].filter((d) => d.open).length,
+      totalDetails: document.querySelectorAll('details').length,
+      textWidth: document.querySelector('details p.leading-relaxed')?.getBoundingClientRect().width ?? 0,
+    };
+  });
+  check('จอคอม: การ์ดตัวละคร (ซ้าย) กับสรุป/คำทำนาย (ขวา) อยู่เคียงข้างกัน', lay.heroRight < lay.summaryLeft && Math.abs(lay.summaryTop - lay.heroTop) < 120, JSON.stringify(lay));
+  check('จอคอม: เปิดคำทำนายครบทุกหัวข้อ (สรุป + 6 หัวข้อ = 7 กล่อง)', lay.openTopics === 7 && lay.totalDetails === 7, `${lay.openTopics}/${lay.totalDetails}`);
+  check('จอคอม: ไม่มีการเลื่อนแนวนอน', lay.overflow <= 0, `เกิน ${lay.overflow}px`);
+  check('จอคอม: ย่อหน้าคำทำนายกว้างพออ่านสบาย (> 400px)', lay.textWidth > 400, `${Math.round(lay.textWidth)}px`);
+  await desk.screenshot({ path: `${OUT}/07-desktop-result.png`, fullPage: true });
+  check('จอคอม: ไม่มี error ในหน้าเว็บ', deskErrors.length === 0, deskErrors.join(' || '));
 
   check('ไม่มี error ใน console / หน้าเว็บ', pageErrors.length === 0, pageErrors.join(' || '));
   await browser.close();

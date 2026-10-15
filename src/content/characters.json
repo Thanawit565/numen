@@ -8,7 +8,8 @@
     "inner_text": "ร่างที่ซ่อนอยู่คือ Lucifer นักเดินทางมิติ — ลึกๆ คุณโหยหาการเปลี่ยนแปลงและไม่อยากถูกจำกัดอยู่ในกรอบเดียว",
     "colors": ["ดำ", "ฟ้าไฟฟ้า"],
     "image": "char-0.jpg",
-    "background": "bg/bg-0.jpg"
+    "background": "bg/bg-0.jpg",
+    "thumb": "thumb/char-0.jpg"
   },
   "1": {
     "name": "Helios",
@@ -19,7 +20,8 @@
     "inner_text": "ร่างที่ซ่อนอยู่คือ Helios จักรพรรดิสุริยา — ลึกๆ คุณอยากเป็นผู้นำที่ทุกคนเชื่อใจ และไม่ชอบถูกมองว่าอ่อนแอ",
     "colors": ["แดง", "ทอง"],
     "image": "char-1.jpg",
-    "background": "bg/bg-1.jpg"
+    "background": "bg/bg-1.jpg",
+    "thumb": "thumb/char-1.jpg"
   },
   "2": {
     "name": "Selene",
@@ -30,7 +32,8 @@
     "inner_text": "ร่างที่ซ่อนอยู่คือ Selene นักบวชจันทรา — ลึกๆ คุณห่วงใยคนอื่นมากและต้องการความเข้าใจตอบกลับเช่นกัน",
     "colors": ["ขาวนวล", "เงิน"],
     "image": "char-2.jpg",
-    "background": "bg/bg-2.jpg"
+    "background": "bg/bg-2.jpg",
+    "thumb": "thumb/char-2.jpg"
   },
   "3": {
     "name": "Brynhild",
@@ -41,7 +44,8 @@
     "inner_text": "ร่างที่ซ่อนอยู่คือ Brynhild อัศวินเพลิง — ลึกๆ คุณใจร้อนและอยากเห็นผลทันที พร้อมปกป้องสิ่งที่รักด้วยการลงมือทำ",
     "colors": ["ชมพู", "แดงเข้ม"],
     "image": "char-3.jpg",
-    "background": "bg/bg-3.jpg"
+    "background": "bg/bg-3.jpg",
+    "thumb": "thumb/char-3.jpg"
   },
   "4": {
     "name": "Hermes",
@@ -52,7 +56,8 @@
     "inner_text": "ร่างที่ซ่อนอยู่คือ Hermes บาร์ดนักเจรจา — ลึกๆ คุณอยากรู้อยากเห็นและคิดเร็ว ชอบหาโอกาสจากการพูดคุย",
     "colors": ["เขียว", "ทอง"],
     "image": "char-4.jpg",
-    "background": "bg/bg-4.jpg"
+    "background": "bg/bg-4.jpg",
+    "thumb": "thumb/char-4.jpg"
   },
   "5": {
     "name": "Athena",
@@ -63,7 +68,8 @@
     "inner_text": "ร่างที่ซ่อนอยู่คือ Athena ปราชญ์แห่งหอคอย — ลึกๆ คุณยึดสิ่งที่ถูกต้องและอยากเป็นที่พึ่งทางความคิดของคนอื่น",
     "colors": ["ส้มแสด", "น้ำตาล"],
     "image": "char-5.jpg",
-    "background": "bg/bg-5.jpg"
+    "background": "bg/bg-5.jpg",
+    "thumb": "thumb/char-5.jpg"
   },
   "6": {
     "name": "Freya",
@@ -74,7 +80,8 @@
     "inner_text": "ร่างที่ซ่อนอยู่คือ Freya นักร่ายเสน่ห์ — ลึกๆ คุณต้องการความรัก ความสบาย และความมั่นคงที่งดงาม",
     "colors": ["ฟ้า", "ทอง"],
     "image": "char-6.jpg",
-    "background": "bg/bg-6.jpg"
+    "background": "bg/bg-6.jpg",
+    "thumb": "thumb/char-6.jpg"
   },
   "7": {
     "name": "Atlas",
@@ -85,7 +92,8 @@
     "inner_text": "ร่างที่ซ่อนอยู่คือ Atlas ผู้พิทักษ์ศิลา — ลึกๆ คุณแบกความรับผิดชอบไว้มากและไม่ยอมแพ้ง่ายๆ แม้จะเหนื่อยก็ตาม",
     "colors": ["ดำ", "ม่วง"],
     "image": "char-7.jpg",
-    "background": "bg/bg-7.jpg"
+    "background": "bg/bg-7.jpg",
+    "thumb": "thumb/char-7.jpg"
   },
   "8": {
     "name": "Loki",
@@ -96,7 +104,8 @@
     "inner_text": "ร่างที่ซ่อนอยู่คือ Loki จอมโจรเงา — ลึกๆ คุณชอบความท้าทาย ทางลัด และการได้ชนะด้วยฝีมือ",
     "colors": ["เทา", "ดำ"],
     "image": "char-8.jpg",
-    "background": "bg/bg-8.jpg"
+    "background": "bg/bg-8.jpg",
+    "thumb": "thumb/char-8.jpg"
   },
   "9": {
     "name": "Uriel",
@@ -107,6 +116,7 @@
     "inner_text": "ร่างที่ซ่อนอยู่คือ Uriel ผู้หยั่งรู้ — ลึกๆ คุณไวต่อลางสังหรณ์และสนใจเรื่องที่อยู่เหนือสิ่งที่ตามองเห็น",
     "colors": ["คราม", "ทอง"],
     "image": "char-9.jpg",
-    "background": "bg/bg-9.jpg"
+    "background": "bg/bg-9.jpg",
+    "thumb": "thumb/char-9.jpg"
   }
 }
