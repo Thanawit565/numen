@@ -1,9 +1,9 @@
-import { useEffect, type ReactNode } from 'react';
-import { content, methodContent as m, type Rank, type SumLevel } from '../engine';
-import { Backdrop } from './Backdrop';
+import type { ReactNode } from 'react';
+import { content, type InternalContent, type Rank, type SumLevel } from '../engine';
+import internalJson from '../content/about-internal.json';
 import { pairColor, rankColor, rankInk } from './format';
 
-const { ui } = content.tiers.labels;
+const m = internalJson as unknown as InternalContent;
 const { config, planets, characters, pairs, sums } = content;
 const L = m.labels;
 const assetUrl = (name: string) => `${import.meta.env.BASE_URL}${name}`;
@@ -223,7 +223,7 @@ function Extras({ id }: { id: string }) {
           })}
         />
       );
-    case 'sources':
+    case 'sources_full':
       return (
         <ul className="space-y-2">
           {m.sources.map((s) => (
@@ -241,79 +241,29 @@ function Extras({ id }: { id: string }) {
   }
 }
 
-export function Method({ onBack }: { onBack: () => void }) {
-  useEffect(() => {
-    const prev = document.title;
-    document.title = `${m.title} — ${ui.app_name}`;
-    return () => {
-      document.title = prev;
-    };
-  }, []);
-
+/** เอกสารกฎของระบบ (วิธีคำนวณ + การอ่านความหมาย) — โหลดเฉพาะตอน npm run dev ด้วย dynamic import ที่ถูกตัดออกจากเว็บจริง */
+export default function AboutInternal() {
   return (
-    <div className="isolate min-h-dvh">
-      <Backdrop src={assetUrl('bg/home.jpg')} width={1600} height={1195} />
-      <main className="mx-auto w-full max-w-3xl space-y-4 px-4 pb-14 pt-4 lg:pt-6">
-        <header className="frost flex items-center justify-between rounded-2xl border border-line py-1.5 pl-4 pr-1.5">
-          <span className="brand-text text-xl font-bold tracking-[0.3em]">{ui.app_name}</span>
-          <button type="button" onClick={onBack} className="min-h-11 rounded-full border border-line bg-card px-4 text-sm font-medium text-ink">
-            ‹ {ui.method_back}
-          </button>
-        </header>
-
-        <div className="frost rounded-3xl border border-line p-5">
-          <h1 data-testid="method-title" className="text-3xl font-bold text-ink">
-            {m.title}
-          </h1>
-          <p className="mt-2 leading-relaxed text-ink">{m.subtitle}</p>
-          <p className="mt-2 text-sm text-ink-soft">{m.version_note}</p>
-          <nav aria-label={m.toc_title} className="mt-4">
-            <div className="mb-1.5 text-xs font-medium text-ink-soft">{m.toc_title}</div>
-            <ul className="flex flex-wrap gap-1.5">
-              {m.sections.map((s) => (
-                <li key={s.id}>
-                  <button
-                    type="button"
-                    onClick={() => document.getElementById(`m-${s.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
-                    className="min-h-9 rounded-full bg-paper-2 px-3 text-sm text-ink ring-1 ring-line"
-                  >
-                    {s.title}
-                  </button>
-                </li>
+    <div data-testid="about-internal" className="space-y-4">
+      <div className="rounded-3xl border-2 border-dashed border-pair-bad bg-card p-4 text-sm font-medium text-pair-bad">
+        <div className="text-base font-bold">{m.title}</div>
+        {m.banner}
+      </div>
+      {m.sections.map((s) => (
+        <Card key={s.id} id={s.id} title={s.title}>
+          {s.paragraphs?.map((p, i) => <p key={i}>{fill(p, templateVars)}</p>)}
+          {s.bullets && (
+            <ul className="list-disc space-y-1.5 pl-5">
+              {s.bullets.map((b, i) => (
+                <li key={i}>{fill(b, templateVars)}</li>
               ))}
             </ul>
-          </nav>
-        </div>
-
-        {m.sections.map((s) => (
-          <Card key={s.id} id={s.id} title={s.title}>
-            {s.paragraphs?.map((p, i) => <p key={i}>{fill(p, templateVars)}</p>)}
-            {s.bullets && (
-              <ul className="list-disc space-y-1.5 pl-5">
-                {s.bullets.map((b, i) => (
-                  <li key={i}>{fill(b, templateVars)}</li>
-                ))}
-              </ul>
-            )}
-            {s.zones_table && <Table head={[L.table_zone, L.table_positions, L.table_meaning, L.table_topic]} rows={s.zones_table} />}
-            <Extras id={s.id} />
-            {s.note && <p className="rounded-2xl bg-paper-2 p-3 text-sm text-ink-soft">{s.note}</p>}
-          </Card>
-        ))}
-
-        <div className="text-center">
-          <button
-            type="button"
-            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            className="frost min-h-11 rounded-full border border-line px-5 text-sm font-medium text-ink"
-          >
-            ↑ {L.back_to_top}
-          </button>
-          <p className="frost mx-auto mt-4 max-w-md rounded-2xl border border-line px-4 py-2.5 text-xs leading-relaxed text-ink-soft">
-            {content.tiers.labels.disclaimer_general}
-          </p>
-        </div>
-      </main>
+          )}
+          {s.zones_table && <Table head={[L.table_zone, L.table_positions, L.table_meaning, L.table_topic]} rows={s.zones_table} />}
+          <Extras id={s.id} />
+          {s.note && <p className="rounded-2xl bg-paper-2 p-3 text-sm text-ink-soft">{s.note}</p>}
+        </Card>
+      ))}
     </div>
   );
 }

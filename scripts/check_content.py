@@ -226,7 +226,7 @@ def check_tiers(t):
             err(f"tiers.labels.rank_meanings.{r} ว่าง")
     ui_keys = ("app_name tagline input_label input_placeholder status_label submit privacy_line back_button "
                "front_label back_label badge_label rank_label score_label axes_title summary_title summary_pairs "
-               "summary_sum predictions_title footer_note phone_label cast_title cast_note flip_to_back flip_to_front flip_hint intro_title skip_intro method_link method_back").split()
+               "summary_sum predictions_title footer_note phone_label cast_title cast_note flip_to_back flip_to_front flip_hint intro_title skip_intro about_link about_back").split()
     for k in ui_keys:
         if not str(lab.get("ui", {}).get(k, "")).strip():
             err(f"tiers.labels.ui.{k} ว่าง")
@@ -249,6 +249,25 @@ def check_config(c):
     covered = sorted(i for idxs in c.get("zones", {}).values() for i in idxs)
     if covered != list(range(6)):
         err("config.zones ต้องครอบคลุมคู่ 0-5 ครบและไม่ซ้ำ (PRD 5.1)")
+
+
+def check_about(a, cfg):
+    """หน้าสาธารณะ 'เกี่ยวกับ NUMEN' — ต้องครบหัวข้อที่ตกลงกัน และห้ามมีรายละเอียดวิธีคำนวณ/การอ่านความหมายหลุดเข้ามา"""
+    ids = [s.get("id") for s in a.get("sections", [])]
+    want = ["about", "principles", "cast", "ranks", "privacy", "limits", "faq", "sources"]
+    if ids != want:
+        err(f"about.json: หัวข้อต้องเป็น {want} ตามที่ตกลง (ตอนนี้ {ids})")
+    for s in a.get("sections", []):
+        if s.get("id") == "faq" and len(s.get("qa", [])) < 5:
+            err("about.json: คำถามที่พบบ่อยควรมีอย่างน้อย 5 ข้อ")
+    # กันรายละเอียดที่ตั้งใจซ่อนหลุดเข้าหน้าสาธารณะ
+    text = " ".join(t for _, t in walk_strings(a))
+    for v in (cfg.get("rankCutoffs") or {}).values():
+        if str(v) in text:
+            err(f"about.json: พบเกณฑ์คะแนนแรงค์ {v} ในหน้าสาธารณะ (ต้องซ่อน)")
+    for w in ("น้ำหนักโซน", "สูตร", "300 ล้าน", "ดาวผู้คุม", "โซนภาพลักษณ์", "โซนตัวตน", "calibrate", "เปอร์เซ็นไทล์", "ค่าหัก"):
+        if w in text:
+            err(f"about.json: พบคำที่เป็นรายละเอียดวิธีคำนวณ/ความหมาย '{w}' ในหน้าสาธารณะ (ต้องซ่อน — ย้ายไป about-internal.json)")
 
 
 def print_sample(pairs):
@@ -280,7 +299,7 @@ def main():
     args = ap.parse_args()
 
     rules = json.loads((ROOT / "scripts" / "forbidden-words.json").read_text(encoding="utf-8"))
-    data = {n: load(f"{n}.json") for n in ("pairs", "sums", "planets", "tiers", "characters", "config")}
+    data = {n: load(f"{n}.json") for n in ("pairs", "sums", "planets", "tiers", "characters", "config", "about", "about-internal")}
     if args.sample:
         if data["pairs"]:
             print_sample(data["pairs"])
@@ -296,6 +315,8 @@ def main():
         check_tiers(data["tiers"])
     if data["config"]:
         check_config(data["config"])
+    if data["about"]:
+        check_about(data["about"], data["config"] or {})
     for name, d in data.items():
         if d is not None:
             check_words(f"{name}.json", d, rules)

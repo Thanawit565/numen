@@ -216,59 +216,61 @@ try {
   await page.waitForSelector('#phone');
   check('ปุ่ม "ลองเบอร์อื่น" กลับหน้าแรก', (await page.inputValue('#phone')) === '');
 
-  // ---------- หน้า "วิธีคำนวณ" (M4) ----------
+  // ---------- หน้า "เกี่ยวกับ NUMEN" (สาธารณะ) ----------
   const cfg = JSON.parse(readFileSync('src/content/config.json', 'utf-8'));
-  const pairsJson = JSON.parse(readFileSync('src/content/pairs.json', 'utf-8'));
-  const byPol = (p) => Object.values(pairsJson).filter((e) => e.polarity === p).length;
-  await page.getByRole('link', { name: 'วิธีคำนวณและที่มา' }).click();
-  await page.getByTestId('method-title').waitFor();
-  check('หน้าแรก -> ลิงก์ "วิธีคำนวณและที่มา" เปิดหน้าวิธีคำนวณ (hash ไม่มีเบอร์ ชื่อแท็บถูก)',
-    (await page.getByTestId('method-title').textContent()) === 'วิธีคำนวณ' && page.url().endsWith('#/method') && (await page.title()).includes('วิธีคำนวณ'), page.url());
-  check('หน้าวิธีคำนวณมี 13 หัวข้อ', (await page.locator('main section').count()) === 13);
-  check('ตารางดาว 10 ดวง + ตารางน้ำหนัก 4 ด้าน', (await page.locator('#m-planets tbody tr').count()) === 10 && (await page.locator('#m-axes tbody tr').count()) === 4);
-  const pc = {};
-  for (const k of ['2', '1', '-1', '-2']) pc[k] = await page.locator(`[data-testid="pairs-${k}"] li`).count();
-  check('รายการคู่เลขดี/เสียตรงกับ pairs.json (55 ชุด)', pc['2'] === byPol(2) && pc['1'] === byPol(1) && pc['-1'] === byPol(-1) && pc['-2'] === byPol(-2) && pc['2'] + pc['1'] + pc['-1'] + pc['-2'] === 55, JSON.stringify(pc));
-  check('รายการผลรวมครบ 76 ค่า', (await page.locator('[data-testid^="sums-"] li').count()) === 76);
-  const formula = await page.getByTestId('formula').textContent();
-  check('สูตรคะแนนรวมแสดงน้ำหนักจาก config', formula.includes(`${Math.round(cfg.axisWeight * 100)}%`) && formula.includes(`${Math.round(cfg.sumWeight * 100)}%`), formula);
-  const rankRows = await page.locator('#m-rank tbody tr').allTextContents();
-  check('ตารางแรงค์ 6 แถว เกณฑ์ตรงกับ config (แก้ config แล้วหน้านี้ตามเอง)',
-    rankRows.length === 6 && rankRows[0].includes(`≥ ${cfg.rankCutoffs.S}`) && rankRows[4].includes(`≥ ${cfg.rankCutoffs.D}`) && rankRows[5].includes(String(cfg.rankCutoffs.D)), rankRows.map((r) => r.slice(0, 22)).join(' | '));
-  const srcs = await page.$$eval('#m-sources a', (as) => as.map((a) => ({ href: a.href, rel: a.rel, target: a.target })));
-  check('แหล่งอ้างอิง 12 ลิงก์ https เปิดแท็บใหม่แบบ noopener', srcs.length === 12 && srcs.every((x) => x.href.startsWith('https://') && x.rel.includes('noopener') && x.target === '_blank'));
-  await page.locator('#m-characters').scrollIntoViewIfNeeded();
-  check('ภาพย่อตัวละครในตารางโหลดเมื่อเลื่อนถึง (10 ภาพ)', await imagesLoaded(page, '#m-characters img', 15000));
+  await page.getByRole('link', { name: 'เกี่ยวกับ NUMEN' }).click();
+  await page.getByTestId('about-title').waitFor();
+  check('หน้าแรก -> ลิงก์ "เกี่ยวกับ NUMEN" เปิดหน้าเกี่ยวกับ (hash ไม่มีเบอร์ ชื่อแท็บถูก)',
+    (await page.getByTestId('about-title').textContent()) === 'เกี่ยวกับ NUMEN' && page.url().endsWith('#/about') && (await page.title()).includes('เกี่ยวกับ NUMEN'), page.url());
+  const sectionTitles = await page.locator('main section h2').allTextContents();
+  check('หน้าเกี่ยวกับมี 8 หัวข้อตามที่ตกลง', sectionTitles.length === 8 && sectionTitles[0] === 'NUMEN คืออะไร' && sectionTitles.includes('คำถามที่พบบ่อย') && sectionTitles.includes('ความเป็นส่วนตัว'), sectionTitles.join(' | '));
+  check('คำถามที่พบบ่อย 6 ข้อ', (await page.locator('[data-testid="about-faq"] dt').count()) === 6);
+  const rankRows = await page.locator('[data-testid="about-ranks"] tbody tr').allTextContents();
+  const targets = ['S', 'A', 'B', 'C', 'D', 'E'].map((r) => `${cfg.rankTargets[r]}%`);
+  check('ตารางแรงค์ 6 แถว สัดส่วนตรงกับ config', rankRows.length === 6 && rankRows.every((t, i) => t.includes(targets[i])), rankRows.map((r) => r.slice(0, 14)).join(' | '));
+  await page.locator('#m-cast').scrollIntoViewIfNeeded();
+  check('แผงตัวละคร 10 ตัวโหลดภาพครบเมื่อเลื่อนถึง', (await page.locator('[data-testid="about-cast"] img').count()) === 10 && (await imagesLoaded(page, '[data-testid="about-cast"] img', 15000)));
+  // ส่วนที่ตั้งใจซ่อน (วิธีคำนวณ + การอ่านความหมาย) ต้องไม่อยู่ในหน้านี้เลย
+  const aboutText = await page.textContent('main');
+  const leakWords = ['สูตรคะแนน', 'น้ำหนักโซน', 'ดาวผู้คุม', 'ตำราของเว็บเรา', ...Object.values(cfg.rankCutoffs).map(String)];
+  const leaked = leakWords.filter((w) => aboutText.includes(w));
+  check('หน้าสาธารณะไม่มีสูตร/น้ำหนัก/เกณฑ์แรงค์/ตารางความหมาย (ซ่อนจริง)', leaked.length === 0 && (await page.locator('#m-planets, #m-pairs, #m-axes, #m-zones, [data-testid=formula], [data-testid=about-internal]').count()) === 0, leaked.join(', ') || 'ไม่พบ');
+  const bundleUrl = await page.$eval('script[type=module]', (e) => e.src);
+  const bundle = await (await page.request.get(bundleUrl)).text();
+  const internalPhrases = ['การแบ่ง 3 โซนนี้เป็นตำราของเว็บเรา', 'คะแนนต่อคู่ในแต่ละด้านเป็นค่าที่เว็บตั้งขึ้นตามกฎนี้', 'ส่วนนี้แสดงเฉพาะตอนพัฒนา'];
+  const inBundle = internalPhrases.filter((p) => bundle.includes(p));
+  const chunkRefs = (bundle.match(/AboutInternal/g) ?? []).length;
+  check('ข้อความอธิบายกฎของระบบ "ไม่ถูกบรรจุ" ในไฟล์ JS ของเว็บจริง', inBundle.length === 0 && chunkRefs === 0, inBundle.join(' | ') || `พบ AboutInternal ${chunkRefs} จุด`);
   const mOverflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-  check('หน้าวิธีคำนวณไม่เลื่อนแนวนอนบนจอ 390px', mOverflow <= 0, `เกิน ${mOverflow}px`);
+  check('หน้าเกี่ยวกับไม่เลื่อนแนวนอนบนจอ 390px', mOverflow <= 0, `เกิน ${mOverflow}px`);
   await page.getByRole('button', { name: /กลับ/ }).first().click();
   await page.waitForSelector('#phone');
-  check('ปุ่ม "กลับ" จากวิธีคำนวณ -> หน้าแรก (hash หาย ชื่อแท็บคืน)', !page.url().includes('#/method') && (await page.title()).startsWith('NUMEN'), `${page.url()} | ${await page.title()}`);
+  check('ปุ่ม "กลับ" จากหน้าเกี่ยวกับ -> หน้าแรก (hash หาย ชื่อแท็บคืน)', !page.url().includes('#/about') && (await page.title()).startsWith('NUMEN'), `${page.url()} | ${await page.title()}`);
 
-  // เปิดวิธีคำนวณจากหน้าผลลัพธ์ แล้วย้อนกลับ ผลลัพธ์ต้องไม่หาย (เบอร์อยู่ในหน่วยความจำเท่านั้น ไม่ให้ผู้ใช้กรอกใหม่)
+  // เปิดหน้าเกี่ยวกับจากหน้าผลลัพธ์ แล้วย้อนกลับ ผลลัพธ์ต้องไม่หาย (เบอร์อยู่ในหน่วยความจำเท่านั้น ไม่ให้ผู้ใช้กรอกใหม่)
   await page.locator('#phone').pressSequentially(PHONE, { delay: 5 });
   await page.click('button[type=submit]');
   await page.getByTestId('phone-full').waitFor();
-  await page.getByRole('link', { name: 'วิธีคำนวณและที่มา' }).click();
-  await page.getByTestId('method-title').waitFor();
+  await page.getByRole('link', { name: 'เกี่ยวกับ NUMEN' }).click();
+  await page.getByTestId('about-title').waitFor();
   await page.getByRole('button', { name: /กลับ/ }).first().click();
   await page.getByTestId('phone-full').waitFor({ timeout: 3000 });
-  check('ผลลัพธ์ -> วิธีคำนวณ -> ปุ่มกลับ: ผลลัพธ์เดิมยังอยู่ (080-565-4594)', (await page.getByTestId('phone-full').textContent()) === '080-565-4594');
-  await page.getByRole('link', { name: 'วิธีคำนวณและที่มา' }).click();
-  await page.getByTestId('method-title').waitFor();
+  check('ผลลัพธ์ -> เกี่ยวกับ -> ปุ่มกลับ: ผลลัพธ์เดิมยังอยู่ (080-565-4594)', (await page.getByTestId('phone-full').textContent()) === '080-565-4594');
+  await page.getByRole('link', { name: 'เกี่ยวกับ NUMEN' }).click();
+  await page.getByTestId('about-title').waitFor();
   await page.goBack();
   await page.getByTestId('phone-full').waitFor({ timeout: 3000 });
-  check('ปุ่มย้อนกลับของเบราว์เซอร์จากวิธีคำนวณ: ผลลัพธ์เดิมยังอยู่', (await page.getByTestId('phone-full').textContent()) === '080-565-4594');
+  check('ปุ่มย้อนกลับของเบราว์เซอร์จากหน้าเกี่ยวกับ: ผลลัพธ์เดิมยังอยู่', (await page.getByTestId('phone-full').textContent()) === '080-565-4594');
   await page.goBack(); // กลับหน้าแรก
   await page.waitForSelector('#phone');
 
-  // เปิดลิงก์ #/method ตรงๆ (เช่นเพื่อนส่งลิงก์ให้)
+  // เปิดลิงก์ #/about ตรงๆ (เช่นเพื่อนส่งลิงก์ให้)
   const p2 = await context.newPage();
-  await p2.goto(`${ORIGIN}/#/method`);
-  await p2.getByTestId('method-title').waitFor();
+  await p2.goto(`${ORIGIN}/#/about`);
+  await p2.getByTestId('about-title').waitFor();
   await p2.getByRole('button', { name: /กลับ/ }).first().click();
   await p2.waitForSelector('#phone');
-  check('เปิดลิงก์ /#/method ตรงๆ ได้ และปุ่มกลับไปหน้าแรก (ล้าง hash)', !p2.url().includes('#/method'), p2.url());
+  check('เปิดลิงก์ /#/about ตรงๆ ได้ และปุ่มกลับไปหน้าแรก (ล้าง hash)', !p2.url().includes('#/about'), p2.url());
   await p2.close();
 
   // ---------- ผลคงที่ + เบอร์ที่มีคู่เสีย ----------
