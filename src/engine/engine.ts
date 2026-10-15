@@ -186,7 +186,7 @@ function pickCharacter(content: Content, digit: number): CharacterPick {
   const ch = content.characters[String(digit)];
   const planet = content.planets[String(digit)];
   if (!ch || !planet) throw new Error(`ไม่พบตัวละคร/ดาวของเลข ${digit}`);
-  return { digit, name: ch.name, class: ch.class, gender: ch.gender, image: ch.image, planet: planet.name };
+  return { digit, name: ch.name, class: ch.class, gender: ch.gender, image: ch.image, background: ch.background, planet: planet.name };
 }
 
 export function analyze(raw: string, status: Status, content: Content): Analysis {

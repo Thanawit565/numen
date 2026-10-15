@@ -1,40 +1,51 @@
 @import 'tailwindcss';
 
-/* static = ปล่อยตัวแปรสีทั้งหมดลง CSS เสมอ (ใช้ผ่าน var(--color-rank-s) ในโค้ด ไม่ใช่เฉพาะผ่านคลาส) */
+/*
+ * ธีม "ดินแดนเทพ": โทนสว่าง งาช้าง + ทอง เหมือนอยู่เหนือเมฆ
+ * static = ปล่อยตัวแปรสีทั้งหมดลง CSS เสมอ (ใช้ผ่าน var(--color-...) ในโค้ดได้ ไม่ใช่เฉพาะผ่านคลาส)
+ */
 @theme static {
   --font-sans: 'Noto Sans Thai Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
-  --color-night: #0d0b1a;
-  --color-panel: #17142b;
-  --color-panel-2: #1f1b38;
-  --color-line: #2c2750;
-  --color-mist: #a9a6c4;
+  --color-paper: #fffaf0; /* พื้นหน้า งาช้างอุ่น */
+  --color-paper-2: #f8eed3; /* พื้นรอง/ช่องกรอก */
+  --color-card: #ffffff;
+  --color-ink: #3a2e14; /* ตัวอักษรหลัก น้ำตาลเข้มอุ่น (คอนทราสต์สูงบนงาช้าง) */
+  --color-ink-soft: #6d5d38; /* ตัวอักษรรอง */
+  --color-line: #ead9a8; /* เส้นขอบทองอ่อน */
+  --color-track: #f1e6c6; /* รางแถบสถานะ */
+  --color-gold: #c9962b;
+  --color-gold-deep: #8a6212; /* ทองเข้ม สำหรับตัวอักษรเล็กบนพื้นสว่าง */
+  --color-gold-light: #f6dc8c;
 
   /* สีกรอบแรงค์ตาม PRD: ทอง / ม่วง / ฟ้า / เขียว / เทา / สนิม */
-  --color-rank-s: #e7b94a;
-  --color-rank-a: #a56cf0;
-  --color-rank-b: #4aa3f0;
-  --color-rank-c: #4cc38a;
-  --color-rank-d: #9aa3ad;
+  --color-rank-s: #e2ae2f;
+  --color-rank-a: #8f5be0;
+  --color-rank-b: #3d8fe0;
+  --color-rank-c: #38b27a;
+  --color-rank-d: #8e98a3;
   --color-rank-e: #b4532a;
 
-  --color-pair-good: #4cc38a;
-  --color-pair-mid: #8d93a0;
-  --color-pair-bad: #e0604f;
+  --color-pair-good: #2f9e6b;
+  --color-pair-mid: #8a8f98;
+  --color-pair-bad: #c9503e;
 }
 
 html {
-  background: var(--color-night);
-  color-scheme: dark;
+  background: var(--color-paper);
+  color-scheme: light;
 }
 
 body {
   margin: 0;
   min-height: 100dvh;
-  color: #ecebf7;
+  color: var(--color-ink);
   background:
-    radial-gradient(120% 60% at 50% -10%, #2a2060 0%, transparent 60%),
-    var(--color-night);
+    radial-gradient(90% 45% at 50% -6%, #fff0bf 0%, rgba(255, 240, 191, 0) 70%),
+    radial-gradient(60% 30% at 100% 18%, rgba(246, 220, 140, 0.35) 0%, rgba(246, 220, 140, 0) 70%),
+    radial-gradient(60% 30% at 0% 40%, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0) 70%),
+    linear-gradient(180deg, #fffaf0 0%, #f9efd5 100%);
+  background-attachment: fixed;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -49,8 +60,15 @@ details[open] > summary .chev {
   transform: rotate(180deg);
 }
 
+/* การ์ดแบบกระจกขุ่นสีงาช้าง: ใช้ทับภาพพื้นหลังตัวละครให้อ่านง่ายเสมอ ไม่ว่าภาพจะสว่างหรือมืด */
+.frost {
+  background: rgba(255, 250, 240, 0.9);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
 :focus-visible {
-  outline: 2px solid var(--color-rank-s);
+  outline: 3px solid var(--color-gold);
   outline-offset: 2px;
 }
 

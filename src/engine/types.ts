@@ -9,7 +9,7 @@ export type UiKey =
   | 'app_name' | 'tagline' | 'input_label' | 'input_placeholder' | 'status_label' | 'submit'
   | 'privacy_line' | 'back_button' | 'front_label' | 'back_label' | 'badge_label' | 'rank_label'
   | 'score_label' | 'axes_title' | 'summary_title' | 'summary_pairs' | 'summary_sum'
-  | 'predictions_title' | 'footer_note';
+  | 'predictions_title' | 'footer_note' | 'phone_label';
 
 // ---------- คลังเนื้อหา (src/content/*.json) ----------
 
@@ -52,6 +52,7 @@ export interface Character {
   inner_text: string;
   colors: string[];
   image: string;
+  background: string;
 }
 
 export interface Tiers {
@@ -152,6 +153,7 @@ export interface CharacterPick {
   class: string;
   gender: string;
   image: string;
+  background: string;
   planet: string;
 }
 

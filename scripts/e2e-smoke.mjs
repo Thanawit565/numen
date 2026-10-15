@@ -125,7 +125,11 @@ try {
 
   // ---------- ภาพ / เลย์เอาต์มือถือ ----------
   const imgs = await page.$$eval('img', (els) => els.map((e) => ({ ok: e.complete && e.naturalWidth > 0, src: e.src })));
-  check('รูปตัวละครโหลดครบ', imgs.length === 2 && imgs.every((i) => i.ok), imgs.map((i) => i.src.split('/').pop()).join(', '));
+  const imgNames = imgs.map((i) => i.src.split('/').pop()).sort();
+  check('รูปตัวละคร 2 + ฉากหลังของตัวละครทั้งสองโหลดครบ (Athena=5, Hermes=4)',
+    imgs.every((i) => i.ok) && JSON.stringify(imgNames) === JSON.stringify(['bg-4.jpg', 'bg-5.jpg', 'char-4.jpg', 'char-5.jpg']), imgNames.join(', '));
+  check('แสดงเบอร์เต็มให้ผู้ใช้ดูระหว่างอ่านผล (080-565-4594) พร้อมสถานะ',
+    (await page.getByTestId('phone-full').textContent()) === '080-565-4594' && (await page.locator('section[aria-label="เบอร์ที่วิเคราะห์"]').textContent()).includes('โสด'));
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   check('ไม่มีการเลื่อนแนวนอนบนจอ 390px', overflow <= 0, `เกิน ${overflow}px`);
   const small = await page.$$eval('button, summary, input', (els) =>

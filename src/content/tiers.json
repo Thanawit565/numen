@@ -28,6 +28,7 @@
       "app_name": "NUMEN",
       "tagline": "เบอร์ของคุณคือตัวละครแบบไหน",
       "input_label": "เบอร์โทรศัพท์มือถือ",
+      "phone_label": "เบอร์ที่วิเคราะห์",
       "input_placeholder": "08X-XXX-XXXX",
       "status_label": "สถานะความรัก",
       "submit": "ดูผลเบอร์ของฉัน",

@@ -149,7 +149,7 @@ def check_sums(sums):
             err(f"sums[{s}].meaning ว่าง")
 
 
-def check_image(d, name):
+def check_image(d, name, ratio=0.75):
     """ภาพต้องมีใน public/ และเป็น JPEG ตามที่ตั้งไว้ (ขนาดจริง 896x1200 = 3:4; ถ้ามี Pillow จะตรวจขนาดด้วย)"""
     path = ROOT / "public" / name
     if not path.exists():
@@ -163,8 +163,8 @@ def check_image(d, name):
 
         with Image.open(path) as im:
             w, h = im.size
-        if abs(w / h - 0.75) > 0.02:
-            warn(f"public/{name}: อัตราส่วน {w}x{h} ไม่ใช่ 3:4 เหมือนภาพอื่น")
+        if abs(w / h - ratio) > 0.02:
+            warn(f"public/{name}: อัตราส่วน {w}x{h} ไม่ตรงกับภาพชุดเดียวกัน")
     except ImportError:
         pass
 
@@ -191,6 +191,10 @@ def check_planets_characters(planets, chars):
             err(f"characters[{d}].image ต้องเป็น char-{d}.jpg")
         else:
             check_image(d, c["image"])
+        if c.get("background") != f"bg/bg-{d}.jpg":
+            err(f"characters[{d}].background ต้องเป็น bg/bg-{d}.jpg")
+        else:
+            check_image(d, c["background"], ratio=960 / 717)
         if not isinstance(c.get("colors"), list) or not c["colors"]:
             err(f"characters[{d}].colors ว่าง")
 
@@ -218,7 +222,7 @@ def check_tiers(t):
             err(f"tiers.labels.rank_meanings.{r} ว่าง")
     ui_keys = ("app_name tagline input_label input_placeholder status_label submit privacy_line back_button "
                "front_label back_label badge_label rank_label score_label axes_title summary_title summary_pairs "
-               "summary_sum predictions_title footer_note").split()
+               "summary_sum predictions_title footer_note phone_label").split()
     for k in ui_keys:
         if not str(lab.get("ui", {}).get(k, "")).strip():
             err(f"tiers.labels.ui.{k} ว่าง")
