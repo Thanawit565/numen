@@ -1,0 +1,10 @@
+{
+  // NUMEN — เว็บ static ล้วน (ผลที่ build ได้อยู่ใน dist/) ไม่มี Worker script ไม่มี database
+  // ชื่อ "numen" ต้องตรงกับชื่อ Worker ในหน้า dashboard ของ Cloudflare ไม่งั้น build จะล้มเหลว
+  "name": "numen",
+  "compatibility_date": "2026-10-15",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  }
+}

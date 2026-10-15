@@ -1,0 +1,21 @@
+# Header ของ Cloudflare (ไฟล์นี้ไม่ถูกเสิร์ฟเป็นหน้าเว็บ) — ความปลอดภัย + แคช
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Cross-Origin-Opener-Policy: same-origin
+  # ช่วงทดสอบกับเพื่อน: ไม่ให้ search engine จัดทำดัชนี — ลบบรรทัดนี้ตอนเปิดตัวจริง
+  X-Robots-Tag: noindex, nofollow
+
+# ไฟล์ที่ Vite ใส่แฮชในชื่อ เปลี่ยนเนื้อหาเมื่อไหร่ชื่อก็เปลี่ยน แคชได้ถาวร
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# รูปตัวละคร/ฉากหลัง/ภาพย่อ ชื่อไม่มีแฮช แคช 1 วัน (หน้าเว็บตรวจใหม่ได้ภายใน 7 วัน)
+/char-*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/bg/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/thumb/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800

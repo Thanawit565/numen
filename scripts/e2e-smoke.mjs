@@ -4,8 +4,10 @@ import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { chromium } from 'playwright-core';
 
+// ตั้ง E2E_URL=https://… เพื่อทดสอบเว็บจริงที่ deploy แล้ว (ไม่เปิดเซิร์ฟเวอร์ในเครื่อง) ไม่ตั้ง = ทดสอบ dist/ ในเครื่อง
+const REMOTE = process.env.E2E_URL ? process.env.E2E_URL.replace(/\/$/, '') : null;
 const PORT = 4173;
-const ORIGIN = `http://localhost:${PORT}`;
+const ORIGIN = REMOTE ?? `http://localhost:${PORT}`;
 const OUT = process.env.E2E_OUT || 'e2e-output';
 const PHONE = '0805654594';
 mkdirSync(OUT, { recursive: true });
@@ -16,10 +18,10 @@ const check = (name, ok, detail = '') => {
   console.log(`${ok ? 'ผ่าน' : 'ไม่ผ่าน'}  ${name}${detail ? '  — ' + detail : ''}`);
 };
 
-const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--port', String(PORT), '--strictPort'], {
-  stdio: 'ignore',
-});
-const stop = () => server.kill();
+const server = REMOTE
+  ? null
+  : spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--port', String(PORT), '--strictPort'], { stdio: 'ignore' });
+const stop = () => server?.kill();
 process.on('exit', stop);
 
 async function waitForServer() {
@@ -54,9 +56,21 @@ try {
   page.on('console', (m) => m.type() === 'error' && !m.text().includes('via=') && pageErrors.push(m.text()));
 
   // ---------- หน้าแรก ----------
-  await page.goto(ORIGIN);
+  const homeResp = await page.goto(ORIGIN);
   await page.waitForSelector('#phone');
   await page.screenshot({ path: `${OUT}/01-home.png`, fullPage: true });
+  if (REMOTE) {
+    const h = homeResp.headers();
+    check('เว็บจริง: ส่ง header ความปลอดภัย (nosniff, no-referrer, DENY)',
+      h['x-content-type-options'] === 'nosniff' && h['referrer-policy'] === 'no-referrer' && h['x-frame-options'] === 'DENY', JSON.stringify({ nosniff: h['x-content-type-options'], ref: h['referrer-policy'], xfo: h['x-frame-options'] }));
+    check('เว็บจริง: ช่วงทดสอบมี X-Robots-Tag noindex', (h['x-robots-tag'] ?? '').includes('noindex'), h['x-robots-tag'] ?? '(ไม่มี)');
+    check('เว็บจริง: ใช้ HTTPS', ORIGIN.startsWith('https://'));
+    const csp = await page.$eval('meta[http-equiv="Content-Security-Policy"]', (m) => m.content).catch(() => '');
+    check("เว็บจริง: มี CSP connect-src 'none' ใน build จริง", csp.includes("connect-src 'none'"), csp ? 'พบ' : 'ไม่พบ');
+    const jsUrl = await page.$eval('script[type=module]', (e) => e.src);
+    const jsHeaders = (await page.request.head(jsUrl)).headers(); // ขอผ่านเครื่องมือทดสอบ ไม่ผ่าน JS ของหน้า (ซึ่งถูก CSP บล็อก)
+    check('เว็บจริง: ไฟล์ JS ที่มีแฮชแคชถาวร (immutable)', (jsHeaders['cache-control'] ?? '').includes('immutable'), jsHeaders['cache-control'] ?? '(ไม่มี)');
+  }
   check('หน้าแรกแสดงชื่อ NUMEN และข้อความความเป็นส่วนตัว',
     (await page.textContent('h1')) === 'NUMEN' && (await page.textContent('body')).includes('เบอร์ของคุณคำนวณในเครื่อง ไม่ถูกส่งไปที่ไหน'));
   const homeBg = await page.$eval('img[src$="bg/home.jpg"]', (e) => e.complete && e.naturalWidth > 0).catch(() => false);
