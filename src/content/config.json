@@ -1,0 +1,87 @@
+{
+  "version": "m1-calibrated-4axis",
+  "note": "rankCutoffs ได้จาก scripts/calibrate_rank.py --write (300 ล้านเบอร์) — รันใหม่ทุกครั้งที่คลังคะแนนหรือน้ำหนักเปลี่ยน",
+  "zones": {
+    "outer": [
+      0,
+      1
+    ],
+    "work": [
+      2,
+      3,
+      4
+    ],
+    "inner": [
+      5
+    ]
+  },
+  "positionLabels": [
+    "4-5",
+    "5-6",
+    "6-7",
+    "7-8",
+    "8-9",
+    "9-0"
+  ],
+  "zoneWeights": {
+    "finance": {
+      "outer": 1,
+      "work": 1.5,
+      "inner": 1
+    },
+    "health": {
+      "outer": 1,
+      "work": 1,
+      "inner": 1
+    },
+    "work": {
+      "outer": 0,
+      "work": 1,
+      "inner": 0
+    },
+    "love": {
+      "outer": 1,
+      "work": 1,
+      "inner": 1.5
+    }
+  },
+  "axisWeight": 0.7,
+  "sumWeight": 0.3,
+  "sumScores": {
+    "excellent": 100,
+    "good": 75,
+    "neutral": 50,
+    "caution": 25
+  },
+  "penalties": {
+    "zerosOverLimit": 5,
+    "zeroLimit": 1,
+    "lastPairWorst": 5
+  },
+  "levelThresholds": [
+    20,
+    40,
+    60,
+    80
+  ],
+  "rankCutoffs": {
+    "S": 75.2,
+    "A": 68.3,
+    "B": 59.1,
+    "C": 47.9,
+    "D": 36.9
+  },
+  "rankTargets": {
+    "S": 5,
+    "A": 15,
+    "B": 25,
+    "C": 25,
+    "D": 20,
+    "E": 10
+  },
+  "repeatThreshold": 3,
+  "caution": {
+    "min": 2,
+    "max": 4
+  }
+}
