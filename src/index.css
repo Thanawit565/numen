@@ -1,27 +1,28 @@
 @import 'tailwindcss';
 
 /*
- * ธีม "ดินแดนเทพ": โทนสว่าง งาช้าง + ทอง เหมือนอยู่เหนือเมฆ
+ * ธีม "ดินแดนเทพ": ฟ้าอ่อน + ทอง เหมือนอยู่เหนือเมฆยามเช้า (ผู้ใช้เลือก 15 ต.ค. 2569 จากการเทียบ 3 แบบ)
+ * ฟ้าเป็นสีหลัก (พื้น การ์ด เส้นขอบ) ทองเป็นสีเน้น (โลโก้ ปุ่มหลัก ดาว กรอบแรงค์ S) · ตัวหนังสือน้ำเงินเข้ม
  * static = ปล่อยตัวแปรสีทั้งหมดลง CSS เสมอ (ใช้ผ่าน var(--color-...) ในโค้ดได้ ไม่ใช่เฉพาะผ่านคลาส)
  */
 @theme static {
   --font-sans: 'Noto Sans Thai Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
-  --color-paper: #fffaf0; /* พื้นหน้า งาช้างอุ่น */
-  --color-paper-2: #f8eed3; /* พื้นรอง/ช่องกรอก */
+  --color-paper: #f1f8ff; /* พื้นหน้า ฟ้าอ่อน (ชื่อ "paper" เก็บไว้เพราะใช้ทั้งโค้ด) */
+  --color-paper-2: #dcebfb; /* พื้นรอง/ช่องกรอก */
   --color-card: #ffffff;
-  --color-ink: #3a2e14; /* ตัวอักษรหลัก น้ำตาลเข้มอุ่น (คอนทราสต์สูงบนงาช้าง) */
-  --color-ink-soft: #6d5d38; /* ตัวอักษรรอง */
-  --color-line: #ead9a8; /* เส้นขอบทองอ่อน */
-  --color-track: #f1e6c6; /* รางแถบสถานะ */
-  --color-gold: #c9962b;
-  --color-gold-deep: #8a6212; /* ทองเข้ม สำหรับตัวอักษรเล็กบนพื้นสว่าง */
+  --color-ink: #14264d; /* ตัวอักษรหลัก น้ำเงินเข้ม (คอนทราสต์สูงบนการ์ดฟ้าอ่อน) */
+  --color-ink-soft: #485f88; /* ตัวอักษรรอง */
+  --color-line: #bcd5f0; /* เส้นขอบฟ้าอ่อน */
+  --color-track: #d3e4f7; /* รางแถบสถานะ */
+  --color-gold: #d49a14;
+  --color-gold-deep: #85600f; /* ทองเข้ม สำหรับตัวอักษรเล็กบนพื้นสว่าง */
   --color-gold-light: #f6dc8c;
 
-  /* สีกรอบแรงค์ตาม PRD: ทอง / ม่วง / ฟ้า / เขียว / เทา / สนิม */
+  /* สีกรอบแรงค์ตาม PRD: ทอง / ม่วง / ฟ้า / เขียว / เทา / สนิม — แรงค์ B ใช้ฟ้าเข้มกว่าฟ้าของธีม ไม่ให้กลืนกับพื้น */
   --color-rank-s: #e2ae2f;
   --color-rank-a: #8f5be0;
-  --color-rank-b: #3d8fe0;
+  --color-rank-b: #2f6fe0;
   --color-rank-c: #38b27a;
   --color-rank-d: #8e98a3;
   --color-rank-e: #b4532a;
@@ -31,57 +32,17 @@
   --color-pair-bad: #c9503e;
 }
 
-/* ตัวแปรของธีมที่ไม่ใช่สีล้วน (ไล่เฉด/พื้นหน้า) — ธีมเริ่มต้น = ทอง + งาช้าง */
+/* ตัวแปรที่ไม่ใช่สีล้วน (ไล่เฉด/พื้นหน้า) */
 :root {
-  --page-bg:
-    radial-gradient(90% 45% at 50% -6%, #fff0bf 0%, rgba(255, 240, 191, 0) 70%),
-    radial-gradient(60% 30% at 100% 18%, rgba(246, 220, 140, 0.35) 0%, rgba(246, 220, 140, 0) 70%),
-    radial-gradient(60% 30% at 0% 40%, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0) 70%),
-    linear-gradient(180deg, #fffaf0 0%, #f9efd5 100%);
-  --frost-bg: rgba(255, 250, 240, 0.9);
-  --brand-gradient: linear-gradient(180deg, #e8b83a, #8a6212);
-  --cta-gradient: linear-gradient(135deg, #f8e19a 0%, #e2ae2f 100%);
-  --cta-text: #3a2a05;
-  --scene-veil: linear-gradient(180deg, rgba(255, 240, 191, 0.3) 0%, rgba(255, 250, 240, 0.12) 55%, rgba(255, 240, 191, 0.22) 100%);
-}
-
-/* ธีมทดลอง "ฟ้า + ทอง": ฟ้าเป็นสีหลัก ทองเป็นสีเน้น (เปิดดูด้วย ?theme=sky ตอนพัฒนา) */
-[data-theme='sky'] {
-  --color-paper: #f1f8ff;
-  --color-paper-2: #dcebfb;
-  --color-ink: #14264d;
-  --color-ink-soft: #485f88;
-  --color-line: #bcd5f0;
-  --color-track: #d3e4f7;
-  --color-gold: #d49a14;
-  --color-gold-deep: #85600f;
-  --color-rank-b: #2f6fe0; /* เข้มกว่าฟ้าของธีม จะได้ไม่กลืนกับพื้น */
   --page-bg:
     radial-gradient(80% 40% at 50% -5%, rgba(255, 222, 140, 0.65) 0%, rgba(255, 222, 140, 0) 70%),
     radial-gradient(70% 35% at 0% 35%, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0) 70%),
     linear-gradient(180deg, #d9ecff 0%, #eef6ff 55%, #fbfdff 100%);
   --frost-bg: rgba(246, 251, 255, 0.9);
+  --brand-gradient: linear-gradient(180deg, #e8b83a, #8a6212);
+  --cta-gradient: linear-gradient(135deg, #f8e19a 0%, #e2ae2f 100%);
   --cta-text: #1b2a52;
   --scene-veil: linear-gradient(180deg, rgba(170, 215, 255, 0.28) 0%, rgba(255, 255, 255, 0.1) 55%, rgba(255, 226, 150, 0.2) 100%);
-}
-
-/* ธีมทดลอง "ฟ้าเด่น + ทองเป็นจุดเน้น": ฟ้าครองการ์ด/หัวข้อ/เส้นขอบ ทองเหลือเฉพาะโลโก้ ปุ่ม แรงค์ S ดาว (?theme=sky-bold) */
-[data-theme='sky-bold'] {
-  --color-paper: #eaf4ff;
-  --color-paper-2: #cfe3fa;
-  --color-ink: #0f2147;
-  --color-ink-soft: #3b5688;
-  --color-line: #9fc2ea;
-  --color-track: #c4dbf4;
-  --color-gold: #d49a14;
-  --color-gold-deep: #1f55b8; /* หัวข้อย่อย/ลูกศร/ป้ายสถานะ ใช้ฟ้าเข้มแทนทองเข้ม */
-  --color-rank-b: #14a3a0; /* แรงค์ B เปลี่ยนเป็นเขียวน้ำทะเล ไม่ให้กลืนกับสีฟ้าของธีม */
-  --page-bg:
-    radial-gradient(80% 38% at 50% -5%, rgba(255, 222, 140, 0.7) 0%, rgba(255, 222, 140, 0) 70%),
-    linear-gradient(180deg, #b9ddff 0%, #dcedff 45%, #f3f9ff 100%);
-  --frost-bg: rgba(226, 240, 255, 0.92);
-  --cta-text: #1b2a52;
-  --scene-veil: linear-gradient(180deg, rgba(140, 195, 250, 0.32) 0%, rgba(235, 245, 255, 0.12) 55%, rgba(255, 226, 150, 0.18) 100%);
 }
 
 html {
@@ -123,7 +84,7 @@ details[open] > summary .chev {
   transform: rotate(180deg);
 }
 
-/* การ์ดแบบกระจกขุ่นสีงาช้าง: ใช้ทับภาพพื้นหลังตัวละครให้อ่านง่ายเสมอ ไม่ว่าภาพจะสว่างหรือมืด */
+/* การ์ดแบบกระจกขุ่นสีฟ้าขาว: ใช้ทับภาพพื้นหลังตัวละครให้อ่านง่ายเสมอ ไม่ว่าภาพจะสว่างหรือมืด */
 .frost {
   background: var(--frost-bg);
   -webkit-backdrop-filter: blur(6px);
