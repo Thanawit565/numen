@@ -12,6 +12,13 @@ const OUT = process.env.E2E_OUT || 'e2e-output';
 const PHONE = '0805654594';
 mkdirSync(OUT, { recursive: true });
 
+// รอให้ภาพที่เลือกโหลดเสร็จ (ภาพบางส่วนโหลดแบบ lazy และเครือข่ายจริงช้ากว่าในเครื่อง) คืน true ถ้าครบภายในเวลา
+async function imagesLoaded(page, selector, timeout = 15000) {
+  return page
+    .waitForFunction((sel) => { const els = [...document.querySelectorAll(sel)]; return els.length > 0 && els.every((e) => e.complete && e.naturalWidth > 0); }, selector, { timeout })
+    .then(() => true, () => false);
+}
+
 const results = [];
 const check = (name, ok, detail = '') => {
   results.push({ name, ok });
@@ -140,6 +147,7 @@ try {
   await page.screenshot({ path: `${OUT}/04-result-top.png` });
 
   // ---------- ภาพ / เลย์เอาต์มือถือ ----------
+  await imagesLoaded(page, 'img');
   const imgs = await page.$$eval('img', (els) => els.map((e) => ({ ok: e.complete && e.naturalWidth > 0, src: e.src })));
   const imgNames = imgs.map((i) => i.src.split('/').pop()).sort();
   check('รูปตัวละคร 2 + ฉากหลังของตัวละครทั้งสองโหลดครบ (Athena=5, Hermes=4)',
@@ -213,6 +221,7 @@ try {
   await desk.waitForSelector('#phone');
   const cast = desk.locator('aside[aria-label="ตัวละครทั้ง 10 ดาว"]');
   check('จอคอม: หน้าแรกแสดงตัวละครทั้ง 10 ข้างฟอร์ม', (await cast.isVisible()) && (await cast.locator('img').count()) === 10);
+  await imagesLoaded(desk, 'aside img');
   const castImgs = await cast.locator('img').evaluateAll((els) => els.map((e) => e.complete && e.naturalWidth > 0));
   check('จอคอม: ภาพย่อตัวละครโหลดครบ', castImgs.every(Boolean), String(castImgs.length));
   const homeBox = await desk.evaluate(() => {
